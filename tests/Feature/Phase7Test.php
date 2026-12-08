@@ -98,6 +98,14 @@ class Phase7Test extends TestCase {
         RepairOrder::create(['repair_number'=>'REP-2026-000200','workshop_id'=>$w->id,'customer_id'=>$other->id,'title'=>'تست دیگر','problem_description'=>'مشکل دیگر','status'=>'pending']);
         $this->actingAs($c)->get('/customer/repair-requests')->assertDontSee('REP-2026-000200');
     }
+    public function test_customer_repair_list_handles_requests_without_a_workshop(): void {
+        $c = User::where('email','customer@drikana.test')->first();
+        RepairOrder::create([
+            'repair_number'=>'REP-2026-000201','customer_id'=>$c->id,'title'=>'تعمیر در محل',
+            'problem_description'=>'تست درخواست در محل','status'=>'pending','service_location'=>'customer'
+        ]);
+        $this->actingAs($c)->get('/customer/repair-requests')->assertOk()->assertSee('در محل مشتری');
+    }
     public function test_homepage_shows_repair_request_button(): void {
         $this->get('/')->assertOk()->assertSee('درخواست تعمیر');
     }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Models\IncidentReport;
+use App\Models\OriginCertificate;
 use App\Models\Setting;
 use App\Models\Workshop;
 use App\Models\User;
@@ -47,6 +49,39 @@ class PublicPageController extends Controller
         ]);
         ContactMessage::create($data);
         return back()->with('success','پیام شما ثبت شد؛ تیم پشتیبانی در اسرع وقت پاسخ می‌دهد.');
+    }
+
+    public function certificateLookup()
+    {
+        return view('pages.certificate-lookup');
+    }
+
+    public function certificateLookupSearch(Request $request)
+    {
+        $data=$request->validate([
+            'serial'=>'required|string|max:255',
+        ]);
+        $serial=strtoupper(trim($data['serial']));
+        $certificate=OriginCertificate::with(['product','category'])
+            ->where('serial',$serial)
+            ->first();
+        $hasVerifiedLostStolenReport=$certificate && IncidentReport::where('origin_certificate_id',$certificate->id)
+            ->whereIn('status',['internal_approved','reported_to_authorities','in_progress'])
+            ->exists();
+
+        $statusLabels=[
+            'active'=>'فعال',
+            'transferred'=>'منتقل‌شده',
+            'retired'=>'غیرفعال',
+            'lost'=>'گزارش مفقودی ثبت شده',
+        ];
+
+        return view('pages.certificate-lookup',[
+            'certificate'=>$certificate,
+            'searched'=>true,
+            'statusLabel'=>$certificate ? ($statusLabels[$certificate->status] ?? 'ثبت‌شده') : null,
+            'hasVerifiedLostStolenReport'=>(bool)$hasVerifiedLostStolenReport,
+        ]);
     }
 
     public function repairRequest()

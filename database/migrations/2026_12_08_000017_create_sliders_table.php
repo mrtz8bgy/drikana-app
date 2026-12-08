@@ -12,7 +12,7 @@ return new class extends Migration
             $t->id();
             $t->string('title')->nullable();
             $t->string('subtitle')->nullable();
-            $t->string('image')->nullable(); // path in public/images/sliders
+            $t->string('image')->nullable(); // Legacy images use public/images/sliders; uploads use public storage.
             $t->string('link')->nullable();  // internal route or external URL
             $t->integer('sort_order')->default(0);
             $t->boolean('is_active')->default(true);

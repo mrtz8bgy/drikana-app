@@ -11,7 +11,15 @@
 <div class="admin-page product-page">
   <nav class="crumb product-breadcrumb" aria-label="مسیر صفحه">
     <a href="{{ route('home') }}">خانه</a><span>/</span>
-    <a href="{{ route('shop.index') }}">فروشگاه</a><span>/</span>
+    <a href="{{ route('shop.index') }}">فروشگاه</a>
+    @if($product->category)
+      <span>/</span>
+      @if($product->category->parent)
+        <a href="{{ route('shop.index',['category'=>$product->category->parent->id]) }}">{{ $product->category->parent->name }}</a><span>/</span>
+      @endif
+      <a href="{{ route('shop.index',['category'=>$product->category->id]) }}">{{ $product->category->name }}</a>
+    @endif
+    <span>/</span>
     <span>{{ $product->title }}</span>
   </nav>
   <div class="product-detail-layout">
@@ -34,7 +42,7 @@
 
     <section class="product-overview-card">
       <div class="product-overview-top">
-        <span class="product-kicker">{{ $product->category?->name ?? 'کالکشن DRIKANA' }}</span>
+        <span class="product-kicker">{{ $product->category?->parent ? $product->category->parent->name.' / ' : '' }}{{ $product->category?->name ?? 'کالکشن DRIKANA' }}</span>
         <span class="product-stock {{ $availableStock > 0 ? 'is-available' : 'is-unavailable' }}">
           <i></i>{{ $availableStock > 0 ? 'موجود در انبار' : 'ناموجود' }}
         </span>

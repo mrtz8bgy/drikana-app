@@ -9,7 +9,7 @@
         <div class="field"><label>عنوان محصول *</label><input name="title" value="{{ old('title') }}" required></div>
         <div class="field"><label>اسلاگ *</label><input name="slug" value="{{ old('slug') }}" placeholder="gold-ring-princess" required></div>
         <div class="field"><label>کد SKU</label><input name="sku" value="{{ old('sku') }}"></div>
-        <div class="field"><label>دسته‌بندی</label><select name="category_id"><option value="">بدون دسته</option>@foreach($categories as $c)<option value="{{ $c->id }}" {{ old('category_id')==$c->id?'selected':'' }}>{{ $c->name }}</option>@endforeach</select></div>
+        <div class="field"><label>دسته‌بندی</label><select name="category_id"><option value="">بدون دسته</option>@foreach($categories as $c)<option value="{{ $c->id }}" @selected(old('category_id')==$c->id)>{{ $c->parent ? $c->parent->name.' / ' : '' }}{{ $c->name }}</option>@endforeach</select></div>
         <div class="field"><label>فروشگاه</label><select name="vendor_store_id"><option value="">بدون فروشگاه</option>@foreach($stores as $s)<option value="{{ $s->id }}" {{ old('vendor_store_id')==$s->id?'selected':'' }}>{{ $s->name }}</option>@endforeach</select></div>
         <div class="field field-wide"><label>توضیح کوتاه (خلاصه کارت محصول)</label><textarea name="short_description" rows="2">{{ old('short_description') }}</textarea></div>
         <div class="field field-wide"><label>توضیحات کامل محصول</label><textarea name="description" rows="5">{{ old('description') }}</textarea></div>

@@ -7,7 +7,7 @@
   @forelse($products as $p)
     <tr>
       <td><strong>{{ $p->title }}</strong><small>{{ $p->sku ?: $p->slug }}</small></td>
-      <td>{{ $p->category?->name ?? '—' }}</td><td>{{ $p->store?->name ?? '—' }}</td>
+      <td>{{ $p->category?->parent ? $p->category->parent->name.' / ' : '' }}{{ $p->category?->name ?? '—' }}</td><td>{{ $p->store?->name ?? '—' }}</td>
       <td>{{ $p->karat }} عیار · {{ $p->weight }} گرم</td>
       <td><span class="status-chip {{ $p->status==='published'?'success':'neutral' }}">{{ $p->status==='published'?'منتشرشده':'پیش‌نویس' }}</span></td>
       <td><div class="table-actions"><a class="action-btn" href="{{ route('marketplace.products.show',$p) }}">مشاهده</a><a class="action-btn" href="{{ route('marketplace.products.edit',$p) }}">ویرایش</a><form method="POST" action="{{ route('marketplace.products.destroy',$p) }}" onsubmit="return confirm('محصول حذف شود؟')">@csrf @method('DELETE')<button class="action-btn danger" type="submit">حذف</button></form></div></td>

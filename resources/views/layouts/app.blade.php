@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>@yield('title','DRIKANA — زیبایی ماندگار')</title>
-<link rel="stylesheet" href="{{ asset('css/drikana.css') }}?v=20261208-certificate-details">
-<script src="{{ asset('js/drikana.js') }}" defer></script>
+<link rel="stylesheet" href="{{ asset('css/drikana.css') }}?v={{ filemtime(public_path('css/drikana.css')) }}">
+<script src="{{ asset('js/drikana.js') }}?v={{ filemtime(public_path('js/drikana.js')) }}" defer></script>
 </head>
 <body>
 @php
@@ -57,6 +57,14 @@
       <a href="{{ route('pages.about') }}" class="{{ request()->routeIs('pages.about') ? 'active' : '' }}"><svg class="nav-icon"><use href="#icon-info"></use></svg><span>درباره ما</span></a>
       <a href="{{ route('pages.contact') }}" class="{{ request()->routeIs('pages.contact') ? 'active' : '' }}"><svg class="nav-icon"><use href="#icon-phone"></use></svg><span>تماس با ما</span></a>
     </nav>
+    <details class="tracking-nav" {{ request()->routeIs('tracking.*','customer.lost-stolen.*','customer.repair.*','pages.repair.*','certificates.lookup*') ? 'open' : '' }}>
+      <summary class="tracking-nav-heading"><svg class="sidebar-icon"><use href="#icon-alert"></use></svg><strong>رهگیری</strong><span class="tracking-nav-chevron" aria-hidden="true"></span></summary>
+      <a class="{{ request()->routeIs('customer.lost-stolen.reports.create') ? 'active' : '' }}" href="{{ route('customer.lost-stolen.reports.create') }}"><svg class="sidebar-icon"><use href="#icon-alert"></use></svg><span>ثبت مفقودی / سرقت</span></a>
+      <a class="{{ request()->routeIs('customer.lost-stolen.reports.index','customer.lost-stolen.reports.show') ? 'active' : '' }}" href="{{ route('customer.lost-stolen.reports.index') }}"><svg class="sidebar-icon"><use href="#icon-file-check"></use></svg><span>پیگیری گزارش‌ها</span></a>
+      <a class="{{ request()->routeIs('pages.repair.*','customer.repair.request','customer.repair.store') ? 'active' : '' }}" href="{{ route('pages.repair.request') }}"><svg class="sidebar-icon"><use href="#icon-tool"></use></svg><span>ثبت سفارش تعمیر</span></a>
+      <a class="{{ request()->routeIs('customer.repair.requests.index') ? 'active' : '' }}" href="{{ route('customer.repair.requests.index') }}"><svg class="sidebar-icon"><use href="#icon-receipt"></use></svg><span>پیگیری تعمیرات</span></a>
+      <a class="{{ request()->routeIs('certificates.lookup*') ? 'active' : '' }}" href="{{ route('certificates.lookup') }}"><svg class="sidebar-icon"><use href="#icon-file-check"></use></svg><span>استعلام شناسنامه</span></a>
+    </details>
     @auth
       @if(auth()->user()->hasAnyRole(['super-admin','store-manager']))
         <nav class="admin-nav" aria-label="ناوبری مدیریت">
@@ -114,7 +122,6 @@
           </div>
           <div class="admin-nav-group">
             <div class="admin-nav-title"><svg class="sidebar-icon"><use href="#icon-sparkles"></use></svg>خدمات من</div>
-            <a class="admin-nav-link {{ request()->routeIs('customer.repair.*') ? 'active' : '' }}" href="{{ route('customer.repair.requests.index') }}"><svg class="sidebar-icon"><use href="#icon-tool"></use></svg><span>درخواست‌های تعمیر</span></a>
             <a class="admin-nav-link {{ request()->routeIs('customer.notifications.*') ? 'active' : '' }}" href="{{ route('customer.notifications.index') }}"><svg class="sidebar-icon"><use href="#icon-bell"></use></svg><span>اعلان‌ها</span></a>
           </div>
         </nav>
@@ -146,7 +153,36 @@
           <a class="header-account" href="{{ route('customer.profile') }}">پروفایل</a>
         @else<a class="header-account" href="{{ route('login') }}">ورود / ثبت‌نام</a>@endauth
       </div>
-    </div></header>
+    </div>
+    <div class="top-category-row">
+      <div class="category-mega-menu" data-category-menu>
+        <button class="category-mega-trigger" type="button" data-category-menu-toggle aria-expanded="false" aria-controls="category-mega-panel">
+          <span aria-hidden="true">☷</span> دسته‌بندی محصولات
+        </button>
+        <div class="mega-menu-panel" id="category-mega-panel">
+          <a class="mega-menu-all" href="{{ route('shop.index') }}">مشاهدهٔ همهٔ محصولات <span aria-hidden="true">←</span></a>
+          <div class="mega-menu-grid">
+            @foreach($navigationCategories as $navCategory)
+              <section class="mega-menu-category">
+                <a class="mega-menu-parent" href="{{ route('shop.index',['category'=>$navCategory->id]) }}">
+                  <img src="{{ $navCategory->imageUrl() }}" alt="" loading="lazy">
+                  <strong>{{ $navCategory->name }}</strong>
+                </a>
+                @if($navCategory->children->isNotEmpty())
+                  <div class="mega-menu-children">
+                    @foreach($navCategory->children as $navChild)
+                      <a href="{{ route('shop.index',['category'=>$navChild->id]) }}">{{ $navChild->name }}</a>
+                    @endforeach
+                  </div>
+                @endif
+              </section>
+            @endforeach
+          </div>
+        </div>
+      </div>
+      <a class="top-category-all" href="{{ route('shop.index') }}">همهٔ محصولات</a>
+    </div>
+    </header>
     <main class="content">
       @if(session('success'))<div class="alert alert-ok">{{ session('success') }}</div>@endif
       @if(isset($errors) && $errors->any())<div class="alert alert-err"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
@@ -169,6 +205,7 @@ fetch('{{ route('customer.notifications.count') }}').then(r=>r.json()).then(d=>{
 <nav class="bottomnav">
   <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}"><svg class="bottomnav-icon"><use href="#icon-home"></use></svg><span>خانه</span></a>
   <a href="{{ route('shop.index') }}" class="{{ request()->routeIs('shop.*') ? 'active' : '' }}"><svg class="bottomnav-icon"><use href="#icon-store"></use></svg><span>فروشگاه</span></a>
+  <a href="{{ route('tracking.index') }}" class="{{ request()->routeIs('tracking.*','customer.lost-stolen.*','customer.repair.*','certificates.lookup*') ? 'active' : '' }}"><svg class="bottomnav-icon"><use href="#icon-alert"></use></svg><span>رهگیری</span></a>
   <a href="{{ route('cart.index') }}" class="{{ request()->routeIs('cart.*','order.*') ? 'active' : '' }}"><svg class="bottomnav-icon"><use href="#icon-receipt"></use></svg><span>سبد خرید</span></a>
   <a href="{{ route('blog.index') }}" class="{{ request()->routeIs('blog.*') ? 'active' : '' }}"><svg class="bottomnav-icon"><use href="#icon-book"></use></svg><span>مجله</span></a>
   @auth

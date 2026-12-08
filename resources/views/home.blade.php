@@ -6,22 +6,34 @@
 @endphp
 <div class="home-page">
   <section class="home-hero" aria-label="کالکشن ویژه DRIKANA">
-    <img class="home-hero-image" src="{{ $categoryImage }}" alt="زیورآلات طلای DRIKANA">
-    <div class="home-hero-copy">
-      <span class="home-kicker">درخشش اصیل، طراحی ماندگار</span>
-      <h1>زیبایی<br><span>ماندگار</span></h1>
-      <p>زیورآلاتی برای لحظه‌هایی که همیشه به یاد می‌مانند.</p>
-      <a class="btn btn-gold" href="{{ route('shop.index') }}">مشاهده محصولات <span aria-hidden="true">←</span></a>
-      <div class="home-slide-indicators" aria-label="اسلاید ۱ از ۳"><i class="active"></i><i></i><i></i></div>
-    </div>
-
-    <aside class="home-price-card" aria-label="نمونه قیمت‌های بازار">
-      <div class="home-price-heading"><strong>قیمت لحظه‌ای بازار</strong><small>نمایش نمونه</small></div>
-      <div class="home-price-row"><span class="rate-icon">Au</span><span><small>طلای ۱۸ عیار</small><strong>۷٬۲۵۰٬۰۰۰</strong><em>▲ ۱٫۳۵٪</em></span></div>
-      <div class="home-price-row"><span class="rate-icon">◉</span><span><small>سکه تمام بهار آزادی</small><strong>۷۸٬۵۰۰٬۰۰۰</strong><em>▲ ۰٫۸٪</em></span></div>
-      <div class="home-price-row"><span class="rate-icon">$</span><span><small>دلار</small><strong>۶۹٬۴۲۰</strong><em>▲ ۰٫۳۲٪</em></span></div>
-      <a href="{{ route('shop.index') }}">مشاهده محصولات <span aria-hidden="true">←</span></a>
-    </aside>
+    @if($sliders->isNotEmpty())
+      <div class="home-slides" data-home-slider>
+        @foreach($sliders as $slider)
+          <article class="home-slide{{ $loop->first ? ' is-active' : '' }}" data-home-slide aria-hidden="{{ $loop->first ? 'false' : 'true' }}">
+            <img class="home-hero-image" src="{{ $slider->imageUrl() }}" alt="{{ $slider->title ?: 'زیورآلات طلای DRIKANA' }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+            <div class="home-hero-copy">
+              <span class="home-kicker">درخشش اصیل، طراحی ماندگار</span>
+              <h1>{{ $slider->title ?: 'زیبایی ماندگار' }}</h1>
+              @if($slider->subtitle)<p>{{ $slider->subtitle }}</p>@endif
+              <a class="btn btn-gold" href="{{ $slider->link ?: route('shop.index') }}">مشاهده محصولات <span aria-hidden="true">←</span></a>
+              <div class="home-slide-indicators" role="group" aria-label="انتخاب اسلاید">
+                @foreach($sliders as $indicator)
+                  <button type="button" class="{{ $loop->first ? 'active' : '' }}" data-home-slide-to="{{ $loop->index }}" aria-label="نمایش اسلاید {{ $loop->iteration }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"></button>
+                @endforeach
+              </div>
+            </div>
+          </article>
+        @endforeach
+      </div>
+    @else
+      <img class="home-hero-image" src="{{ $categoryImage }}" alt="زیورآلات طلای DRIKANA">
+      <div class="home-hero-copy">
+        <span class="home-kicker">درخشش اصیل، طراحی ماندگار</span>
+        <h1>زیبایی<br><span>ماندگار</span></h1>
+        <p>زیورآلاتی برای لحظه‌هایی که همیشه به یاد می‌مانند.</p>
+        <a class="btn btn-gold" href="{{ route('shop.index') }}">مشاهده محصولات <span aria-hidden="true">←</span></a>
+      </div>
+    @endif
 
     <div class="home-phone-preview" aria-hidden="true">
       <div class="phone-speaker"></div>
@@ -33,6 +45,14 @@
         <div class="phone-bottom-nav"><i>⌂</i><i>◇</i><i>♡</i><i>☰</i></div>
       </div>
     </div>
+
+    <aside class="home-price-card" aria-label="نمونه قیمت‌های بازار">
+      <div class="home-price-heading"><strong>قیمت لحظه‌ای بازار</strong><small>نمایش نمونه</small></div>
+      <div class="home-price-row"><span class="rate-icon">Au</span><span><small>طلای ۱۸ عیار</small><strong>۷٬۲۵۰٬۰۰۰</strong><em>▲ ۱٫۳۵٪</em></span></div>
+      <div class="home-price-row"><span class="rate-icon">◉</span><span><small>سکه تمام بهار آزادی</small><strong>۷۸٬۵۰۰٬۰۰۰</strong><em>▲ ۰٫۸٪</em></span></div>
+      <div class="home-price-row"><span class="rate-icon">$</span><span><small>دلار</small><strong>۶۹٬۴۲۰</strong><em>▲ ۰٫۳۲٪</em></span></div>
+      <a href="{{ route('shop.index') }}">مشاهده محصولات <span aria-hidden="true">←</span></a>
+    </aside>
   </section>
 
   <section class="home-category-section">
@@ -42,13 +62,24 @@
     </div>
     <div class="home-category-grid">
       @forelse($categories as $category)
-        <a class="home-category-card" href="{{ route('shop.index',['category'=>$category->id]) }}" style="--category-image:url('{{ $categoryImage }}')">
-          <span>{{ $category->name }}</span><small>مشاهده مجموعه <b aria-hidden="true">↗</b></small>
-        </a>
+        <article class="home-category-card" style="--category-image:url('{{ $category->imageUrl() }}')">
+          <a class="home-category-main" href="{{ route('shop.index',['category'=>$category->id]) }}">
+            <span>{{ $category->name }}</span><small>مشاهده مجموعه <b aria-hidden="true">↗</b></small>
+          </a>
+          @if($category->children->isNotEmpty())
+            <div class="home-category-children">
+              @foreach($category->children as $child)
+                <a href="{{ route('shop.index',['category'=>$child->id]) }}">{{ $child->name }}</a>
+              @endforeach
+            </div>
+          @endif
+        </article>
       @empty
-        <a class="home-category-card" href="{{ route('shop.index') }}" style="--category-image:url('{{ $categoryImage }}')">
-          <span>زیورآلات طلا</span><small>مشاهده مجموعه <b aria-hidden="true">↗</b></small>
-        </a>
+        <article class="home-category-card" style="--category-image:url('{{ $categoryImage }}')">
+          <a class="home-category-main" href="{{ route('shop.index') }}">
+            <span>زیورآلات طلا</span><small>مشاهده مجموعه <b aria-hidden="true">↗</b></small>
+          </a>
+        </article>
       @endforelse
     </div>
   </section>
@@ -67,6 +98,9 @@
             <span class="home-product-quick">مشاهده محصول <b aria-hidden="true">↗</b></span>
           </div>
           <div class="home-product-details">
+            @if($product->category)
+              <small class="home-product-category">{{ $product->category->parent ? $product->category->parent->name.' / ' : '' }}{{ $product->category->name }}</small>
+            @endif
             <small>{{ $product->karat }} عیار · {{ $product->weight }} گرم</small>
             <strong>{{ $product->title }}</strong>
             <span class="home-product-price">{{ number_format($product->base_price ?: ($product->variants->first()?->price_override ?: 0)) }} <small>تومان</small></span>

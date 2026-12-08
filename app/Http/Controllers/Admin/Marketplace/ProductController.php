@@ -6,10 +6,10 @@ use App\Models\VendorStore; use App\Models\ProductVariant;
 use App\Models\Inventory; use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 class ProductController extends Controller {
-    public function index() { $products=Product::with('category','store')->paginate(15); return view('admin.marketplace.products.index', compact('products')); }
+    public function index() { $products=Product::with('category.parent','store')->paginate(15); return view('admin.marketplace.products.index', compact('products')); }
     public function create() {
         return view('admin.marketplace.products.create', [
-            'categories'=>Category::where('is_active',true)->orderBy('name')->get(),
+            'categories'=>Category::with('parent')->where('is_active',true)->orderByRaw('COALESCE(parent_id,id)')->orderBy('sort_order')->get(),
             'stores'=>VendorStore::where('status','active')->orderBy('name')->get(),
         ]);
     }
@@ -74,7 +74,7 @@ class ProductController extends Controller {
     public function edit(Product $product) {
         return view('admin.marketplace.products.edit',[
             'product'=>$product,
-            'categories'=>Category::where('is_active',true)->orderBy('name')->get(),
+            'categories'=>Category::with('parent')->where('is_active',true)->orderByRaw('COALESCE(parent_id,id)')->orderBy('sort_order')->get(),
             'stores'=>VendorStore::where('status','active')->orderBy('name')->get(),
         ]);
     }

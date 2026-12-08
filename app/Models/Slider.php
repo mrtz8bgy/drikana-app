@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Slider extends Model
 {
@@ -17,7 +18,16 @@ class Slider extends Model
 
     public function imageUrl()
     {
-        return $this->image ? asset('images/sliders/'.$this->image) : null;
+        if (!$this->image) {
+            return null;
+        }
+
+        $storagePath = 'sliders/'.$this->image;
+        if (Storage::disk('public')->exists($storagePath)) {
+            return Storage::disk('public')->url($storagePath);
+        }
+
+        return asset('images/sliders/'.$this->image);
     }
 
     public function scopeActive($q)

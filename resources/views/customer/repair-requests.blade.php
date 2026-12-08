@@ -8,7 +8,7 @@
 @forelse($repairs as $r)
 <tr>
 <td><strong>{{ $r->repair_number }}</strong></td>
-<td>{{ $r->workshop->name }}</td>
+<td>{{ $r->workshop?->name ?? 'در محل مشتری' }}</td>
 <td>{{ $r->title }}</td>
 <td>{{ $r->problem_description }}</td>
 <td>{{ $r->status }}</td>

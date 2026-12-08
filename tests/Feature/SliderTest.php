@@ -82,12 +82,23 @@ class SliderTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('اسـلایدر فعال');
         $response->assertDontSee('اسلایدر غیرفعال');
+        $response->assertSee('images/sliders/active.jpg');
+        $response->assertSee('data-home-slider', false);
     }
 
     public function test_slider_image_url_accessor(): void
     {
         $s = Slider::create(['title' => 'تست URL', 'image' => 'test.jpg']);
         $this->assertStringContainsString('images/sliders/test.jpg', $s->imageUrl());
+    }
+
+    public function test_slider_image_url_uses_public_storage_for_uploaded_images(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::disk('public')->put('sliders/uploaded.jpg', 'image');
+        $s = Slider::create(['title' => 'تصویر بارگذاری‌شده', 'image' => 'uploaded.jpg']);
+
+        $this->assertStringContainsString('storage/sliders/uploaded.jpg', $s->imageUrl());
     }
 
     public function test_slider_active_scope(): void

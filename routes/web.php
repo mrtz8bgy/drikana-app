@@ -55,6 +55,9 @@ Route::get('/custom-order',[PublicPageController::class,'customOrder'])->name('p
 Route::get('/about',[PublicPageController::class,'about'])->name('pages.about');
 Route::get('/contact',[PublicPageController::class,'contact'])->name('pages.contact');
 Route::post('/contact',[PublicPageController::class,'contactStore'])->name('pages.contact.store');
+Route::get('/certificate/lookup',[PublicPageController::class,'certificateLookup'])->name('certificates.lookup');
+Route::post('/certificate/lookup',[PublicPageController::class,'certificateLookupSearch'])->name('certificates.lookup.search')->middleware('throttle:10,1');
+Route::get('/tracking',fn()=>view('pages.tracking'))->name('tracking.index');
 Route::get('/repair-request',[PublicPageController::class,'repairRequest'])->name('pages.repair.request');
 Route::post('/repair-request',[PublicPageController::class,'repairStore'])->name('pages.repair.store');
 Route::get('/production-request',[PublicPageController::class,'productionRequest'])->name('pages.production.request');
@@ -108,6 +111,7 @@ Route::middleware('auth')->group(function(){
     });
 });
 
+Route::get('/shop/categories',[ShopProductController::class,'categories'])->name('shop.categories.index');
 Route::get('/shop',[ShopProductController::class,'index'])->name('shop.index');
 Route::get('/shop/{product:slug}',[ShopProductController::class,'show'])->name('shop.show');
 
