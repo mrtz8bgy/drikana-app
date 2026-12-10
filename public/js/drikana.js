@@ -1,4 +1,20 @@
 (function(){
+  var sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+  var sidebarCollapsed = localStorage.getItem('drikana-sidebar-collapsed') === 'true';
+  document.querySelectorAll('.shell').forEach(function(shell){
+    shell.classList.toggle('sidebar-collapsed', sidebarCollapsed);
+  });
+  if (sidebarToggle) {
+    sidebarToggle.setAttribute('aria-expanded', sidebarCollapsed ? 'false' : 'true');
+    sidebarToggle.setAttribute('aria-label', sidebarCollapsed ? 'نمایش منوی کناری' : 'پنهان کردن منوی کناری');
+    sidebarToggle.addEventListener('click', function(){
+      var isCollapsed = document.querySelector('.shell').classList.toggle('sidebar-collapsed');
+      sidebarToggle.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+      sidebarToggle.setAttribute('aria-label', isCollapsed ? 'نمایش منوی کناری' : 'پنهان کردن منوی کناری');
+      localStorage.setItem('drikana-sidebar-collapsed', isCollapsed ? 'true' : 'false');
+    });
+  }
+
   var saved = localStorage.getItem('drikana-theme');
   var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   var theme = saved || (prefersDark ? 'dark' : 'light');

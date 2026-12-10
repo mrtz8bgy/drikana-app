@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\Marketplace\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\Marketplace\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\Marketplace\VendorController as AdminVendorController;
+use App\Http\Controllers\Admin\Marketplace\FinanceController as AdminFinanceController;
+use App\Http\Controllers\Vendor\WalletController as VendorWalletController;
 use App\Http\Controllers\Admin\Marketplace\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Shop\ArticleController as ShopArticleController;
 use App\Http\Controllers\Shop\CartController;
@@ -129,6 +131,17 @@ Route::prefix('admin/marketplace')->name('marketplace.')->middleware('role:super
     Route::resource('orders',AdminOrderController::class)->only(['index','show','update']);
     Route::resource('vendors',AdminVendorController::class)->except(['show']);
     Route::resource('categories',AdminCategoryController::class)->except(['show']);
+    Route::prefix('finance')->name('finance.')->middleware('role:super-admin')->group(function(){
+        Route::get('/',[AdminFinanceController::class,'index'])->name('index');
+        Route::put('/commission',[AdminFinanceController::class,'updateCommission'])->name('commission.update');
+        Route::get('/withdrawals',[AdminFinanceController::class,'withdrawals'])->name('withdrawals');
+        Route::patch('/withdrawals/{vendorWithdrawal}',[AdminFinanceController::class,'updateWithdrawal'])->name('withdrawals.update');
+    });
+});
+
+Route::middleware(['auth','role:vendor,maker,repairer'])->prefix('vendor')->name('vendor.')->group(function(){
+    Route::get('/wallet',[VendorWalletController::class,'index'])->name('wallet');
+    Route::post('/wallet/withdrawals',[VendorWalletController::class,'requestWithdrawal'])->name('wallet.withdrawals.store');
 });
 
 Route::middleware('auth')->prefix('customer')->name('customer.')->group(function(){
@@ -215,7 +228,9 @@ Route::middleware('auth')->prefix('customer/certificate')->name('customer.certif
 
 Route::prefix('admin/lost-stolen')->name('lost-stolen.')->middleware('role:super-admin,store-manager')->group(function(){
     Route::get('/dashboard',[AdminLostStolenDashboardController::class,'dashboard'])->name('dashboard');
-    Route::resource('reports',AdminLostStolenReportController::class)->except(['edit','update','destroy']);
+    Route::resource('reports',AdminLostStolenReportController::class)
+        ->except(['edit','update','destroy'])
+        ->parameters(['reports'=>'incidentReport']);
     Route::post('/reports/{incidentReport}/do-review',[AdminLostStolenReportController::class,'review'])->name('reports.review');
     Route::post('/reports/{report}/attachments',[AdminLostStolenAttachmentController::class,'upload'])->name('reports.attachments.upload');
     Route::get('/reports/attachments/{attachment}/download',[AdminLostStolenAttachmentController::class,'download'])->name('reports.attachments.download');
@@ -226,5 +241,5 @@ Route::middleware('auth')->prefix('customer/lost-stolen')->name('customer.lost-s
     Route::get('/reports',[CustomerLostStolenReportController::class,'index'])->name('reports.index');
     Route::get('/reports/create',[CustomerLostStolenReportController::class,'create'])->name('reports.create');
     Route::post('/reports',[CustomerLostStolenReportController::class,'store'])->name('reports.store');
-    Route::get('/reports/{report}',[CustomerLostStolenReportController::class,'show'])->name('reports.show');
+    Route::get('/reports/{incidentReport}',[CustomerLostStolenReportController::class,'show'])->name('reports.show');
 });

@@ -42,7 +42,7 @@
     <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></symbol>
     <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4"/></symbol>
   </svg>
-  <aside class="side">
+  <aside class="side" id="site-sidebar">
     <a class="brand-block" href="{{ route('home') }}" aria-label="DRIKANA">
       <span class="brand-mark">◆</span>
       <span class="brand-name">DRIKANA</span>
@@ -87,6 +87,9 @@
             <div class="admin-nav-title"><svg class="sidebar-icon"><use href="#icon-receipt"></use></svg>فروش و مشتریان</div>
             <a class="admin-nav-link {{ request()->routeIs('marketplace.orders.*') ? 'active' : '' }}" href="{{ route('marketplace.orders.index') }}"><svg class="sidebar-icon"><use href="#icon-receipt"></use></svg><span>سفارشات فروشگاه</span></a>
             <a class="admin-nav-link {{ request()->routeIs('marketplace.vendors.*') ? 'active' : '' }}" href="{{ route('marketplace.vendors.index') }}"><svg class="sidebar-icon"><use href="#icon-store"></use></svg><span>فروشندگان</span></a>
+            @if(auth()->user()->hasRole('super-admin'))
+              <a class="admin-nav-link {{ request()->routeIs('marketplace.finance.*') ? 'active' : '' }}" href="{{ route('marketplace.finance.index') }}"><svg class="sidebar-icon"><use href="#icon-receipt"></use></svg><span>کیف پول و کمیسیون</span></a>
+            @endif
             <a class="admin-nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}"><svg class="sidebar-icon"><use href="#icon-star"></use></svg><span>نظرات</span></a>
             <a class="admin-nav-link {{ request()->routeIs('admin.discounts.*') ? 'active' : '' }}" href="{{ route('admin.discounts.index') }}"><svg class="sidebar-icon"><use href="#icon-tag"></use></svg><span>تخفیف‌ها</span></a>
           </div>
@@ -110,6 +113,11 @@
             <a class="admin-nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}"><svg class="sidebar-icon"><use href="#icon-settings"></use></svg><span>محتوای صفحات</span></a>
             <a class="admin-nav-link {{ request()->routeIs('admin.contact.*') ? 'active' : '' }}" href="{{ route('admin.contact.index') }}"><svg class="sidebar-icon"><use href="#icon-message"></use></svg><span>پیام‌های تماس</span></a>
           </div>
+        </nav>
+      @elseif(auth()->user()->hasAnyRole(['vendor','maker','repairer']))
+        <nav class="customer-nav" aria-label="کیف پول">
+          <div class="admin-nav-heading"><span class="admin-nav-heading-icon"><svg class="sidebar-icon"><use href="#icon-store"></use></svg></span><span><strong>پنل {{ ['vendor'=>'فروشنده','maker'=>'سازنده','repairer'=>'تعمیرکار'][auth()->user()->user_type] ?? (auth()->user()->hasRole('vendor') ? 'فروشنده' : 'خدمات') }}</strong><small>درآمد و تسویه</small></span></div>
+          <a class="admin-nav-link {{ request()->routeIs('vendor.wallet') ? 'active' : '' }}" href="{{ route('vendor.wallet') }}"><svg class="sidebar-icon"><use href="#icon-receipt"></use></svg><span>کیف پول و برداشت</span></a>
         </nav>
       @else
         <nav class="customer-nav" aria-label="حساب کاربری">
@@ -138,6 +146,9 @@
   </aside>
   <div class="main">
     <header class="top"><div class="top-in">
+      <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="پنهان کردن منوی کناری" aria-expanded="true" aria-controls="site-sidebar" title="نمایش / پنهان کردن منوی کناری">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      </button>
       <a class="mobile-brand" href="{{ route('home') }}" aria-label="DRIKANA">
         <span>◆</span><strong>DRIKANA</strong>
       </a>

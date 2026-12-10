@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\Slider;
 use Illuminate\Http\Request;
 class DashboardController extends Controller {
@@ -30,6 +31,7 @@ class DashboardController extends Controller {
             'categories'=>$categories,
             'featuredProducts'=>$featuredProducts,
             'sliders'=>Slider::active()->get(),
+            'marketPrices'=>Setting::marketPrices(),
         ]);
     }
 }

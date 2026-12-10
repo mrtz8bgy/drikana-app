@@ -12,6 +12,7 @@
   <div class="card"><div class="art">📊</div><strong>عیار</strong><div>{{ $order->karat }} عیار</div></div>
   <div class="card"><div class="art">📦</div><strong>تعداد</strong><div>{{ $order->quantity }}</div></div>
   <div class="card"><div class="art">📋</div><strong>وضعیت</strong><div>{{ $order->status }}</div></div>
+  <div class="card"><div class="art">💳</div><strong>وضعیت پرداخت</strong><div>{{ ['unpaid'=>'پرداخت‌نشده','paid'=>'پرداخت‌شده','refunded'=>'مستردشده'][$order->payment_status] ?? $order->payment_status }}</div></div>
   <div class="card"><div class="art">💰</div><strong>هزینه تخمینی</strong><div class="price">{{ number_format($order->estimated_cost ?? 0) }} تومان</div></div>
   <div class="card"><div class="art">📅</div><strong>تاریخ انجام</strong><div>{{ $order->due_date?->format('Y/m/d') ?? '—' }}</div></div>
   <div class="card"><div class="art">👨‍🎨</div><strong>طراح / تکنسین</strong><div>{{ $order->assignedUser?->name ?? 'تعیین نشده' }}</div></div>
@@ -36,9 +37,11 @@
 @endif
 <form method="POST" action="{{ url('/admin/production/orders/'.$order->id) }}" style="margin-top:20px">@csrf @method('PUT')
 <label>وضعیت جدید</label><select name="status" style="padding:6px"><option value="pending" {{ $order->status=='pending'?'selected':'' }}>در انتظار</option><option value="in_production" {{ $order->status=='in_production'?'selected':'' }}>در حال تولید</option><option value="qc" {{ $order->status=='qc'?'selected':'' }}>کنترل کیفیت</option><option value="completed" {{ $order->status=='completed'?'selected':'' }}>تکمیل شده</option><option value="cancelled" {{ $order->status=='cancelled'?'selected':'' }}>لغو شده</option><option value="delivered" {{ $order->status=='delivered'?'selected':'' }}>تحویل داده شده</option></select>
+<label>وضعیت پرداخت</label><select name="payment_status" style="padding:6px"><option value="unpaid" {{ $order->payment_status=='unpaid'?'selected':'' }}>پرداخت‌نشده</option><option value="paid" {{ $order->payment_status=='paid'?'selected':'' }}>پرداخت تأیید شده</option><option value="refunded" {{ $order->payment_status=='refunded'?'selected':'' }}>مستردشده</option></select>
 <label>طراح / تکنسین مسئول</label><select name="assigned_user_id"><option value="">تعیین نشده</option>@foreach($technicians as $u)<option value="{{ $u->id }}" {{ $order->assigned_user_id==$u->id?'selected':'' }}>{{ $u->name }} — {{ $u->mobile }}</option>@endforeach</select>
 <label>بازه تقریبی</label><div class="admin-form-grid"><input name="scheduled_start" type="date" value="{{ $order->scheduled_start?->format('Y-m-d') }}"><input name="scheduled_end" type="date" value="{{ $order->scheduled_end?->format('Y-m-d') }}"></div>
-<label>هزینه نهایی</label><input name="final_cost" type="number" step="0.01" value="{{ $order->final_cost ?? '' }}">
+<label>هزینه نهایی (مبنای کمیسیون)</label><input name="final_cost" type="number" min="0" step="0.01" value="{{ $order->final_cost ?? '' }}">
+<p>درآمد سازنده پس از تحویل سفارش و تأیید پرداخت، با کسر کمیسیون سراسری به کیف پول واریز می‌شود.</p>
 <button class="btn btn-gold" style="margin-top:12px">بروزرسانی سفارش</button>
 </form>
 <a class="btn btn-line" href="{{ route('production.orders.index') }}">بازگشت به لیست ←</a>

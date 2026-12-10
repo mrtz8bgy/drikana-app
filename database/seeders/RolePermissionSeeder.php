@@ -41,6 +41,9 @@ class RolePermissionSeeder extends Seeder {
             ['name' => 'مدیر کل','slug' => 'super-admin','description' => 'دسترسی کامل سامانه','is_system' => true],
             ['name' => 'مدیر فروشگاه','slug' => 'store-manager','description' => 'عملیات فروشگاه','is_system' => true],
             ['name' => 'مشتری','slug' => 'customer','description' => 'مشتری فروشگاه','is_system' => true],
+            ['name' => 'فروشنده','slug' => 'vendor','description' => 'مدیریت فروش و کیف پول فروشنده','is_system' => true],
+            ['name' => 'سازنده','slug' => 'maker','description' => 'اجرای سفارش‌های ساخت و کیف پول سازنده','is_system' => true],
+            ['name' => 'تعمیرکار','slug' => 'repairer','description' => 'اجرای سفارش‌های تعمیر و کیف پول تعمیرکار','is_system' => true],
         ];
         foreach ($roles as $r) {
             Role::firstOrCreate(['slug' => $r['slug']], $r);

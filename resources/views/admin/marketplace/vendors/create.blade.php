@@ -6,7 +6,6 @@
 <div class="field"><label>نام فروشنده *</label><input name="name" value="{{ old('name') }}" required></div>
 <div class="field"><label>کد ملی / شناسه</label><input name="national_id" value="{{ old('national_id') }}"></div>
 <div class="field"><label>وضعیت</label><select name="status"><option value="active">فعال</option><option value="pending">در انتظار</option><option value="suspended">معلق</option></select></div>
-<div class="field"><label>درصد کمیسیون</label><input name="commission_percent" type="number" step="0.01" value="{{ old('commission_percent',5) }}"></div>
-<div class="field field-wide"><label>کاربر مرتبط</label><select name="user_id"><option value="">بدون کاربر مرتبط</option>@foreach($users as $u)<option value="{{ $u->id }}">{{ $u->name }} — {{ $u->email }}</option>@endforeach</select></div>
+<div class="field field-wide"><label>کاربر ورود فروشنده</label><select name="user_id"><option value="">بدون کاربر مرتبط</option>@foreach($users as $u)<option value="{{ $u->id }}" @selected(old('user_id')==$u->id)>{{ $u->name }} — {{ $u->email }}</option>@endforeach</select><small>پس از اتصال حساب، نقش فروشنده برای آن فعال می‌شود.</small></div>
 </div></div><div class="form-actions"><a class="btn btn-line" href="{{ route('marketplace.vendors.index') }}">انصراف</a><button class="btn btn-gold">ثبت فروشنده</button></div></form></div>
 @endsection

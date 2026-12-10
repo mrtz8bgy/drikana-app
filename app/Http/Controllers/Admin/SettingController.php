@@ -15,11 +15,24 @@ class SettingController extends Controller {
             'contact_address'=>['تهران','contact'],
         ];
         foreach($defaults as $key=>[$value,$group]) Setting::firstOrCreate(['key'=>$key],['value'=>$value,'group'=>$group]);
-        return view('admin.settings.index',['settings'=>Setting::orderBy('group')->orderBy('key')->get()]);
+        foreach(Setting::MARKET_PRICE_ITEMS as $key=>$item) {
+            Setting::firstOrCreate(['key'=>$key],['value'=>$item['default'],'group'=>'market']);
+        }
+        return view('admin.settings.index',[
+            'settings'=>Setting::orderBy('group')->orderBy('key')->get(),
+            'marketPrices'=>Setting::marketPrices(),
+        ]);
     }
     public function update(Request $request) {
-        $request->validate(['settings'=>'required|array']);
+        $request->validate([
+            'settings'=>'required|array',
+            'market_prices'=>'required|array:'.implode(',', array_keys(Setting::MARKET_PRICE_ITEMS)),
+            'market_prices.*'=>'required|numeric|min:0|max:999999999999',
+        ]);
         foreach ($request->input('settings',[]) as $key=>$value) { Setting::setValue($key,$value); }
+        foreach (Setting::MARKET_PRICE_ITEMS as $key=>$item) {
+            Setting::setValue($key, $request->input('market_prices.'.$key), 'market');
+        }
         AuditService::log('setting.update','settings');
         return redirect(route('admin.settings.index'))->with('success','تنظیمات ذخیره شد.');
     }

@@ -4,10 +4,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Services\MarketplaceWalletService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 class OrderController extends Controller {
-    public function store(Request $request) {
+    public function store(Request $request, MarketplaceWalletService $walletService) {
         $data = $request->validate([
             'customer_first_name'=>'required|string|max:100',
             'customer_last_name'=>'required|string|max:100',
@@ -26,7 +27,7 @@ class OrderController extends Controller {
             $price=$ci->variant->price_override??0; $subtotal += $price*$ci->quantity;
             $items[]=['variant_id'=>$ci->variant_id,'quantity'=>$ci->quantity,'unit_price'=>$price];
         }
-        $order = DB::transaction(function () use ($cart, $items, $subtotal, $data) {
+        $order = DB::transaction(function () use ($cart, $items, $subtotal, $data, $walletService) {
             $order = Order::create(array_merge($data, [
                 'user_id'=>auth()->id(),
                 'status'=>'processing',
@@ -46,6 +47,7 @@ class OrderController extends Controller {
                 'status'=>'paid',
                 'idempotency_key'=>'PAY-'.$order->id,
             ]);
+            $walletService->settlePaidOrder($order);
             $cart->items()->delete();
 
             return $order;

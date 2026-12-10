@@ -46,11 +46,21 @@
       </div>
     </div>
 
-    <aside class="home-price-card" aria-label="نمونه قیمت‌های بازار">
-      <div class="home-price-heading"><strong>قیمت لحظه‌ای بازار</strong><small>نمایش نمونه</small></div>
-      <div class="home-price-row"><span class="rate-icon">Au</span><span><small>طلای ۱۸ عیار</small><strong>۷٬۲۵۰٬۰۰۰</strong><em>▲ ۱٫۳۵٪</em></span></div>
-      <div class="home-price-row"><span class="rate-icon">◉</span><span><small>سکه تمام بهار آزادی</small><strong>۷۸٬۵۰۰٬۰۰۰</strong><em>▲ ۰٫۸٪</em></span></div>
-      <div class="home-price-row"><span class="rate-icon">$</span><span><small>دلار</small><strong>۶۹٬۴۲۰</strong><em>▲ ۰٫۳۲٪</em></span></div>
+    <aside class="home-price-card" aria-label="قیمت‌های بازار">
+      <div class="home-price-heading">
+        <strong>قیمت لحظه‌ای بازار</strong>
+        <small>آخرین نرخ‌های ثبت‌شده</small>
+      </div>
+      @foreach($marketPrices as $marketPrice)
+        <div class="home-price-row">
+          <span class="rate-icon">{{ $marketPrice['icon'] }}</span>
+          <span>
+            <small>{{ $marketPrice['label'] }}</small>
+            <strong>{{ $marketPrice['value'] > 0 ? number_format($marketPrice['value']) : 'ثبت نشده' }}</strong>
+            <em>{{ $marketPrice['unit'] }}</em>
+          </span>
+        </div>
+      @endforeach
       <a href="{{ route('shop.index') }}">مشاهده محصولات <span aria-hidden="true">←</span></a>
     </aside>
   </section>

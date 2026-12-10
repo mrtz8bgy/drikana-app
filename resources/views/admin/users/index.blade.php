@@ -21,7 +21,7 @@
           <tr>
             <td><strong>{{ $u->name }}</strong><small>{{ $u->mobile ?: 'بدون موبایل' }}</small></td>
             <td>{{ $u->email }}</td>
-            <td><span class="status-chip neutral">{{ $u->user_type }}</span></td>
+            <td><span class="status-chip neutral">{{ ['admin'=>'مدیر','store-manager'=>'مدیر فروشگاه','customer'=>'مشتری','vendor'=>'فروشنده','maker'=>'سازنده','repairer'=>'تعمیرکار'][$u->user_type] ?? $u->user_type }}</span></td>
             <td><span class="status-chip {{ $u->status==='active'?'success':'danger' }}">{{ $u->status==='active'?'فعال':'معلق' }}</span></td>
             <td>@foreach($u->roles as $r)<span class="badge">{{ $r->name }}</span>@endforeach</td>
             <td><div class="table-actions">

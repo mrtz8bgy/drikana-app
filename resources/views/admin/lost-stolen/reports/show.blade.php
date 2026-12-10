@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title','گزارش {{$incidentReport->report_number}} — DRIKANA')
+@section('title', 'گزارش '.$incidentReport->report_number.' — DRIKANA')
 @section('content')
 <h1>گزارش #{{ $incidentReport->report_number }}</h1>
 <div class="grid grid-4">

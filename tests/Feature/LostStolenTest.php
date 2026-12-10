@@ -103,6 +103,47 @@ class LostStolenTest extends TestCase {
         ]);
         $this->actingAs($c)->get('/customer/lost-stolen/reports')->assertDontSee('LST-2026-000800');
     }
+    public function test_admin_can_view_report_details_and_access_is_logged(): void {
+        $a = User::where('email', 'admin@drikana.test')->first();
+        $c = User::where('email', 'customer@drikana.test')->first();
+        $cert = OriginCertificate::create(['origin_id' => 'DRK-THR-025-018-001300', 'serial' => 'DRK-THR-025-018-001300', 'status' => 'active']);
+        $report = IncidentReport::create([
+            'report_number' => 'LST-2026-001100', 'origin_certificate_id' => $cert->id,
+            'reporter_id' => $c->id, 'incident_type' => 'lost', 'status' => 'pending_review',
+            'incident_date' => '2026-12-08', 'province' => 'تهران', 'city' => 'تهران',
+            'exact_address' => 'تست', 'incident_description' => 'گزارش برای مشاهده', 'reporter_name' => 'تست', 'reporter_phone' => '۰۹۱۲۳۴۵۶۷۸۹'
+        ]);
+
+        $this->actingAs($a)->get('/admin/lost-stolen/reports/'.$report->id)
+            ->assertOk()
+            ->assertSee('LST-2026-001100');
+
+        $this->assertDatabaseHas('incident_report_access_logs', [
+            'incident_report_id' => $report->id,
+            'user_id' => $a->id,
+            'action' => 'view',
+        ]);
+    }
+    public function test_customer_can_view_own_report_details(): void {
+        $c = User::where('email', 'customer@drikana.test')->first();
+        $cert = OriginCertificate::create(['origin_id' => 'DRK-THR-025-018-001400', 'serial' => 'DRK-THR-025-018-001400', 'status' => 'active']);
+        $report = IncidentReport::create([
+            'report_number' => 'LST-2026-001200', 'origin_certificate_id' => $cert->id,
+            'reporter_id' => $c->id, 'incident_type' => 'stolen', 'status' => 'pending_review',
+            'incident_date' => '2026-12-08', 'province' => 'تهران', 'city' => 'تهران',
+            'exact_address' => 'تست', 'incident_description' => 'گزارش خود مشتری', 'reporter_name' => 'تست', 'reporter_phone' => '۰۹۱۲۳۴۵۶۷۸۹'
+        ]);
+
+        $this->actingAs($c)->get('/customer/lost-stolen/reports/'.$report->id)
+            ->assertOk()
+            ->assertSee('LST-2026-001200');
+
+        $this->assertDatabaseHas('incident_report_access_logs', [
+            'incident_report_id' => $report->id,
+            'user_id' => $c->id,
+            'action' => 'view_own',
+        ]);
+    }
     public function test_origin_certificate_linked_to_report(): void {
         $c = User::where('email', 'customer@drikana.test')->first();
         $cert = OriginCertificate::create(['origin_id' => 'DRK-THR-025-018-001000', 'serial' => 'DRK-THR-025-018-001000', 'status' => 'active']);
