@@ -9,22 +9,24 @@
   <div class="card"><div class="art">✅</div><strong>تأیید داخلی</strong><div class="price">{{ $stats['internal_approved'] }}</div></div>
   <div class="card"><div class="art">🔍</div><strong>در حال پیگیری</strong><div class="price">{{ $stats['in_progress'] }}</div></div>
   <div class="card"><div class="art">🔍</div><strong>پیدا شده</strong><div class="price">{{ $stats['found'] }}</div></div>
-  <div class="card"><div class="art">📦</div><strong>تتحویل شده</strong><div class="price">{{ $stats['delivered'] }}</div></div>
+  <div class="card"><div class="art">📦</div><strong>تحویل‌شده به مالک</strong><div class="price">{{ $stats['delivered'] }}</div></div>
   <div class="card"><div class="art">📋</div><strong>مختومه</strong><div class="price">{{ $stats['closed'] }}</div></div>
 </div>
 <div class="sec-head"><h2>گزارش‌های اخیر</h2></div>
 <table>
 <tr><th>شماره گزارش</th><th>شماره شناسانه</th><th>نوع حادثه</th><th>وضعیت</th><th> گزارش‌دهنده</th><th>تاریخ</th></tr>
-@foreach($recent as $r)
+@forelse($recent as $r)
 <tr>
 <td><strong>{{ $r->report_number }}</strong></td>
-<td>{{ $r->originCertificate->origin_id }}</td>
-<td>{{ $r->incident_type=='stolen'?'سرقت':'مفقودی' }}</td>
-<td>{{ $r->status }}</td>
-<td>{{ $r->reporter->name }}</td>
+<td>{{ $r->originCertificate?->origin_id ?? 'شناسنامه در دسترس نیست' }}</td>
+<td>{{ $r->incidentTypeLabel() }}</td>
+<td>{{ $r->statusLabel() }}</td>
+<td>{{ $r->reporter?->name ?? 'کاربر حذف‌شده' }}</td>
 <td>{{ $r->created_at?->format('Y/m/d H:i') }}</td>
 </tr>
-@endforeach
+@empty
+<tr><td colspan="6" class="table-empty-state">هنوز گزارشی ثبت نشده است. گزارش‌های جدید پس از ثبت در این بخش نمایش داده می‌شوند.</td></tr>
+@endforelse
 </table>
 <a class="btn btn-line" href="{{ route('lost-stolen.reports.index') }}">مشاهده همه گزارش‌ها ←</a>
 @endsection

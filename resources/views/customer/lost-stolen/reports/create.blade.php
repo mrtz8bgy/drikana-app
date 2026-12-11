@@ -2,13 +2,18 @@
 @section('title','ثبت گزارش جدید — DRIKANA')
 @section('content')
 <h1>ثبت گزارش مفقودی یا سرقت</h1>
+@if($certs->isEmpty())
+  <div class="certificate-lookup-not-found" role="status">هنوز شناسنامه‌ای برای انتخاب ثبت نشده است. برای ثبت گزارش، ابتدا با پشتیبانی تماس بگیرید تا شناسنامه کالا در سامانه ایجاد شود.</div>
+@endif
 <form method="POST" action="{{ route('customer.lost-stolen.reports.store') }}">@csrf
 <label>انتخاب کالا (بر اساس شناسانه)</label>
-<select name="origin_certificate_id" required>
+<select name="origin_certificate_id" required @disabled($certs->isEmpty())>
   <option value="">انتخاب کالا</option>
-  @foreach($certs as $c)
-  <option value="{{ $c->id }}">{{ $c->origin_id }} — {{ $c->product?->title ?? 'بدون نام' }}</option>
-  @endforeach
+  @forelse($certs as $c)
+    <option value="{{ $c->id }}">{{ $c->origin_id }} — {{ $c->product?->title ?? 'بدون نام' }}</option>
+  @empty
+    <option value="" disabled>شناسنامه‌ای برای انتخاب وجود ندارد</option>
+  @endforelse
 </select>
 <label>نوع حادثه</label><select name="incident_type" required>
   <option value="lost">مفقودی</option><option value="stolen">سرقت</option>
@@ -24,7 +29,7 @@
 <label>شماره گزارش پلیس (اختیاری)</label><input name="police_report_number">
 <label>یادداشت تکمیلی</label><textarea name="additional_notes" rows="2"></textarea>
 <label><input type="checkbox" name="is_draft" value="1" checked style="width:auto"> ذخیره به‌صورت پیش‌نویس</label>
-<button class="btn btn-gold" style="margin-top:12px">ثبت گزارش</button>
+<button class="btn btn-gold" style="margin-top:12px" @disabled($certs->isEmpty())>ثبت گزارش</button>
 </form>
 <a class="btn btn-line" href="{{ route('customer.lost-stolen.reports.index') }}">بازگشت به لیست ←</a>
 @endsection

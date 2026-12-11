@@ -232,6 +232,7 @@ Route::prefix('admin/lost-stolen')->name('lost-stolen.')->middleware('role:super
         ->except(['edit','update','destroy'])
         ->parameters(['reports'=>'incidentReport']);
     Route::post('/reports/{incidentReport}/do-review',[AdminLostStolenReportController::class,'review'])->name('reports.review');
+    Route::post('/reports/{incidentReport}/found',[AdminLostStolenReportController::class,'markFound'])->name('reports.found');
     Route::post('/reports/{report}/attachments',[AdminLostStolenAttachmentController::class,'upload'])->name('reports.attachments.upload');
     Route::get('/reports/attachments/{attachment}/download',[AdminLostStolenAttachmentController::class,'download'])->name('reports.attachments.download');
     Route::delete('/reports/attachments/{attachment}',[AdminLostStolenAttachmentController::class,'destroy'])->name('reports.attachments.destroy');
@@ -241,5 +242,6 @@ Route::middleware('auth')->prefix('customer/lost-stolen')->name('customer.lost-s
     Route::get('/reports',[CustomerLostStolenReportController::class,'index'])->name('reports.index');
     Route::get('/reports/create',[CustomerLostStolenReportController::class,'create'])->name('reports.create');
     Route::post('/reports',[CustomerLostStolenReportController::class,'store'])->name('reports.store');
+    Route::post('/reports/{incidentReport}/found',[CustomerLostStolenReportController::class,'markFound'])->name('reports.found');
     Route::get('/reports/{incidentReport}',[CustomerLostStolenReportController::class,'show'])->name('reports.show');
 });

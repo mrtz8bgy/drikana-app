@@ -9,13 +9,19 @@
     @if($sliders->isNotEmpty())
       <div class="home-slides" data-home-slider>
         @foreach($sliders as $slider)
+          @php
+            $sliderLink=$slider->link ?: route('shop.index');
+            if ($slider->link && !preg_match('/^https?:\/\//i',$slider->link)) {
+              $sliderLink=url(ltrim($slider->link,'/'));
+            }
+          @endphp
           <article class="home-slide{{ $loop->first ? ' is-active' : '' }}" data-home-slide aria-hidden="{{ $loop->first ? 'false' : 'true' }}">
             <img class="home-hero-image" src="{{ $slider->imageUrl() }}" alt="{{ $slider->title ?: 'زیورآلات طلای DRIKANA' }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
             <div class="home-hero-copy">
               <span class="home-kicker">درخشش اصیل، طراحی ماندگار</span>
               <h1>{{ $slider->title ?: 'زیبایی ماندگار' }}</h1>
               @if($slider->subtitle)<p>{{ $slider->subtitle }}</p>@endif
-              <a class="btn btn-gold" href="{{ $slider->link ?: route('shop.index') }}">مشاهده محصولات <span aria-hidden="true">←</span></a>
+              <a class="btn btn-gold" href="{{ $sliderLink }}">مشاهده محصولات <span aria-hidden="true">←</span></a>
               <div class="home-slide-indicators" role="group" aria-label="انتخاب اسلاید">
                 @foreach($sliders as $indicator)
                   <button type="button" class="{{ $loop->first ? 'active' : '' }}" data-home-slide-to="{{ $loop->index }}" aria-label="نمایش اسلاید {{ $loop->iteration }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"></button>
@@ -74,13 +80,22 @@
       @forelse($categories as $category)
         <article class="home-category-card" style="--category-image:url('{{ $category->imageUrl() }}')">
           <a class="home-category-main" href="{{ route('shop.index',['category'=>$category->id]) }}">
-            <span>{{ $category->name }}</span><small>مشاهده مجموعه <b aria-hidden="true">↗</b></small>
+            <span>{{ $category->name }}</span>
+            @if($category->description)<p>{{ $category->description }}</p>@endif
+            <small>مشاهده مجموعه <b aria-hidden="true">↗</b></small>
           </a>
           @if($category->children->isNotEmpty())
+            @php
+              $visibleChildren = $category->children->take(2);
+              $remainingChildren = $category->children->count() - $visibleChildren->count();
+            @endphp
             <div class="home-category-children">
-              @foreach($category->children as $child)
+              @foreach($visibleChildren as $child)
                 <a href="{{ route('shop.index',['category'=>$child->id]) }}">{{ $child->name }}</a>
               @endforeach
+              @if($remainingChildren > 0)
+                <a class="home-category-more" href="{{ route('shop.categories.index') }}" aria-label="مشاهده همه زیر‌دسته‌های {{ $category->name }}" title="مشاهده همه زیر‌دسته‌ها">+{{ $remainingChildren }}</a>
+              @endif
             </div>
           @endif
         </article>
@@ -94,36 +109,14 @@
     </div>
   </section>
 
-  <section class="home-products-section">
-    <div class="home-section-heading">
-      <div><span class="home-kicker">گزیده‌ای از کالکشن</span><h2>محصولات ویژه</h2></div>
-      <a href="{{ route('shop.index') }}">مشاهده همه محصولات <span aria-hidden="true">←</span></a>
-    </div>
-    <div class="home-products-grid">
-      @forelse($featuredProducts->take(4) as $product)
-        <a class="home-product-card" href="{{ route('shop.show',$product) }}">
-          <div class="home-product-image">
-            <img src="{{ $product->featured_image ? asset('storage/'.$product->featured_image) : $categoryImage }}" alt="{{ $product->title }}" loading="lazy">
-            <span class="home-product-favorite" aria-hidden="true">♡</span>
-            <span class="home-product-quick">مشاهده محصول <b aria-hidden="true">↗</b></span>
-          </div>
-          <div class="home-product-details">
-            @if($product->category)
-              <small class="home-product-category">{{ $product->category->parent ? $product->category->parent->name.' / ' : '' }}{{ $product->category->name }}</small>
-            @endif
-            <small>{{ $product->karat }} عیار · {{ $product->weight }} گرم</small>
-            <strong>{{ $product->title }}</strong>
-            <span class="home-product-price">{{ number_format($product->base_price ?: ($product->variants->first()?->price_override ?: 0)) }} <small>تومان</small></span>
-          </div>
-        </a>
-      @empty
-        <div class="home-empty-products">محصول ویژه‌ای برای نمایش ثبت نشده است.</div>
-      @endforelse
-      <aside class="home-investment-card">
-        <div><span class="home-kicker">انتخابی برای ماندگاری</span><h3>سرمایه‌گذاری<br>هوشمندانه</h3><p>زیبایی امروز، ارزشی برای فردا</p><a class="btn btn-gold" href="{{ route('shop.index') }}">مشاهده مجموعه</a></div>
-      </aside>
-    </div>
-  </section>
+  <div class="home-products-section">
+    <x-product-carousel :products="$featuredProducts" title="محصولات ویژه" kicker="گزیده‌ای از کالکشن" id="featured-products" />
+    <x-product-carousel :products="$bestSellingProducts" title="پرفروش‌ترین‌ها" kicker="محبوب میان مشتریان" id="best-selling-products" />
+    <x-product-carousel :products="$discountedProducts" title="فرصت‌های ویژه" kicker="تخفیف‌های فعال" id="discounted-products" />
+    <aside class="home-investment-card home-investment-banner">
+      <div><span class="home-kicker">انتخابی برای ماندگاری</span><h3>سرمایه‌گذاری هوشمندانه</h3><p>زیبایی امروز، ارزشی برای فردا</p><a class="btn btn-gold" href="{{ route('shop.index') }}">مشاهده مجموعه</a></div>
+    </aside>
+  </div>
 
   @if(($featuredArticles ?? collect())->isNotEmpty())
     <section class="home-editorial-section">

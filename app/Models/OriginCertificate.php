@@ -16,6 +16,7 @@ class OriginCertificate extends Model {
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
     public function ownerships(): HasMany { return $this->hasMany(Ownership::class,'origin_certificate_id'); }
     public function transfers(): HasMany { return $this->hasMany(OwnershipTransfer::class,'origin_certificate_id'); }
+    public function incidentReports(): HasMany { return $this->hasMany(IncidentReport::class,'origin_certificate_id'); }
     public function currentOwner() { return $this->ownerships()->latest()->first(); }
     public static function generateOriginId(string $cityCode, int $workshop, int $category): string {
         return "DRK-{$cityCode}-".str_pad((string)$workshop,3,'0',STR_PAD_LEFT)."-".str_pad((string)$category,3,'0',STR_PAD_LEFT)."-".str_pad(self::nextSerial(),6,'0',STR_PAD_LEFT);

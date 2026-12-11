@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Slider;
@@ -20,16 +21,52 @@ class DashboardController extends Controller {
             ->orderBy('sort_order')
             ->take(8)
             ->get();
+        $productRelations=[
+            'variants'=>fn($query)=>$query->where('is_active',true)->orderBy('price_override'),
+            'category.parent',
+        ];
         $featuredProducts=Product::where('status','published')
             ->where(fn($q)=>$q->where('is_featured',true)->orWhere('is_special',true))
-            ->with('variants','category.parent')
+            ->with($productRelations)
             ->latest()
-            ->take(5)
+            ->take(8)
+            ->get();
+        $paidSellingProductIds=OrderItem::query()
+            ->join('orders','orders.id','=','order_items.order_id')
+            ->join('product_variants','product_variants.id','=','order_items.variant_id')
+            ->where('orders.payment_status','paid')
+            ->select('product_variants.product_id')
+            ->groupBy('product_variants.product_id');
+        $bestSellingProducts=Product::where('status','published')
+            ->whereIn('products.id',$paidSellingProductIds)
+            ->with($productRelations)
+            ->orderByDesc(
+                OrderItem::query()
+                    ->selectRaw('COALESCE(SUM(order_items.quantity), 0)')
+                    ->join('orders','orders.id','=','order_items.order_id')
+                    ->join('product_variants','product_variants.id','=','order_items.variant_id')
+                    ->whereColumn('product_variants.product_id','products.id')
+                    ->where('orders.payment_status','paid')
+            )
+            ->orderByDesc('products.created_at')
+            ->take(8)
+            ->get();
+        $now=now();
+        $discountedProducts=Product::where('status','published')
+            ->where('discount_percent','>',0)
+            ->where(fn($query)=>$query->whereNull('discount_starts_at')->orWhere('discount_starts_at','<=',$now))
+            ->where(fn($query)=>$query->whereNull('discount_ends_at')->orWhere('discount_ends_at','>=',$now))
+            ->with($productRelations)
+            ->orderByDesc('discount_percent')
+            ->latest()
+            ->take(8)
             ->get();
         return view('home',[
             'featuredArticles'=>$featuredArticles,
             'categories'=>$categories,
             'featuredProducts'=>$featuredProducts,
+            'bestSellingProducts'=>$bestSellingProducts,
+            'discountedProducts'=>$discountedProducts,
             'sliders'=>Slider::active()->get(),
             'marketPrices'=>Setting::marketPrices(),
         ]);

@@ -19,12 +19,12 @@ class OrderController extends Controller {
             'address'=>'required|string|max:2000',
         ]);
         $cart = auth()->check()
-            ? Cart::with('items.variant')->firstOrCreate(['user_id'=>auth()->id()])
-            : Cart::with('items.variant')->firstOrCreate(['session_id'=>session()->getId()]);
+            ? Cart::with('items.variant.product')->firstOrCreate(['user_id'=>auth()->id()])
+            : Cart::with('items.variant.product')->firstOrCreate(['session_id'=>session()->getId()]);
         if (!$cart->items->count()) return back()->withErrors('سبد خالی است');
         $subtotal=0; $items=[];
         foreach($cart->items as $ci) {
-            $price=$ci->variant->price_override??0; $subtotal += $price*$ci->quantity;
+            $price=(float)$ci->unit_price; $subtotal += $price*$ci->quantity;
             $items[]=['variant_id'=>$ci->variant_id,'quantity'=>$ci->quantity,'unit_price'=>$price];
         }
         $order = DB::transaction(function () use ($cart, $items, $subtotal, $data, $walletService) {

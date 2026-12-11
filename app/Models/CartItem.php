@@ -7,7 +7,10 @@ class CartItem extends Model {
     protected $appends=['unit_price'];
     public function getUnitPriceAttribute(): float {
         $variant=$this->variant;
-        return (float)($variant?->price_override ?? 0);
+        $product=$variant?->product;
+        $price=(float)($variant?->price_override ?: ($product?->base_price ?? 0));
+
+        return $product ? $product->priceAfterDiscount($price) : $price;
     }
     public function cart(): BelongsTo { return $this->belongsTo(Cart::class); }
     public function variant(): BelongsTo { return $this->belongsTo(ProductVariant::class); }

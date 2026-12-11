@@ -88,10 +88,11 @@ class CertificateController extends Controller {
     }
     public function show(OriginCertificate $certificate) {
         $certificate->load('ownerships.user','ownerships.store','transfers.fromUser','transfers.toUser','transfers.fromStore','transfers.toStore');
+        $incidentReports=$certificate->incidentReports()->with('reporter')->latest()->get();
         $currentOwner = $certificate->currentOwner();
         $users=User::orderBy('name')->get();
         $stores=VendorStore::orderBy('name')->get();
-        return view('admin.origin.certificates.show', compact('certificate','currentOwner','users','stores'));
+        return view('admin.origin.certificates.show', compact('certificate','currentOwner','users','stores','incidentReports'));
     }
     public function pdf(OriginCertificate $certificate) {
         $certificate->load('product','variant','category','ownerships.user','ownerships.store','transfers');

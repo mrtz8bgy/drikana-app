@@ -6,6 +6,7 @@
   <div class="admin-form-section"><div class="admin-form-grid">
     <div class="field"><label>نام دسته *</label><input name="name" value="{{ old('name',$category->name) }}" required></div>
     <div class="field"><label>اسلاگ *</label><input name="slug" value="{{ old('slug',$category->slug) }}" required></div>
+    <div class="field field-wide"><label>توضیحات دسته</label><textarea name="description" rows="4" maxlength="3000">{{ old('description',$category->description) }}</textarea></div>
     @if($category->children()->exists())
       <div class="field"><label>دسته مادر</label><input value="دستهٔ اصلی (دارای زیر‌دسته)" disabled></div>
     @else

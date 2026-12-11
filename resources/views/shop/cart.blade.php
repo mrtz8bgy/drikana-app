@@ -27,7 +27,14 @@
               <span class="cart-category">{{ $product?->category?->name ?: 'طلا و جواهر' }}</span>
               <h2>{{ $product?->title ?: 'محصول' }}</h2>
               <p>{{ $item->variant?->size ? 'سایز '.$item->variant->size.' · ' : '' }}{{ $product?->karat ?? 18 }} عیار · {{ $item->variant?->weight ?? $product?->weight ?? 0 }} گرم</p>
-              <strong class="cart-unit-price">{{ number_format((float)$item->unit_price) }} تومان</strong>
+              @if($product?->isDiscountActive())
+                <span class="cart-unit-price cart-unit-price-sale">
+                  <del>{{ number_format((float)($item->variant?->price_override ?: ($product->base_price ?? 0))) }} تومان</del>
+                  <strong>{{ number_format((float)$item->unit_price) }} تومان</strong>
+                </span>
+              @else
+                <strong class="cart-unit-price">{{ number_format((float)$item->unit_price) }} تومان</strong>
+              @endif
             </div>
             <div class="cart-item-controls">
               <form method="POST" action="{{ route('cart.update',$item) }}" class="quantity-form">

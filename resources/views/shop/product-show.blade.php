@@ -6,6 +6,7 @@
   $firstVariant = $variants->first();
   $availableStock = $variants->sum(fn ($variant) => max(0, (int)($variant->inventory?->quantity ?? 0) - (int)($variant->inventory?->reserved ?? 0)));
   $price = $product->base_price ?: ($firstVariant?->price_override ?? 0);
+  $discountActive = $product->isDiscountActive();
   $reviews = $product->reviews ?? collect();
 @endphp
 <div class="admin-page product-page">
@@ -28,7 +29,7 @@
         @if($product->featured_image)
           <img src="{{ asset('storage/'.$product->featured_image) }}" alt="{{ $product->title }}">
         @else
-          <div class="product-image-placeholder" aria-hidden="true"><span>💍</span><small>DRIKANA · FINE JEWELRY</small></div>
+          <div class="product-image-placeholder" aria-hidden="true"><span>◇</span><small>{{ $product->category?->name ?? 'DRIKANA' }}</small></div>
         @endif
       </div>
       @if(count((array)$product->gallery))
@@ -51,7 +52,16 @@
       <p class="product-summary">{{ $product->short_description ?: ($product->description ?? 'زیورآلاتی با طراحی ماندگار و کیفیت ممتاز.') }}</p>
       <div class="product-price-block">
         <small>قیمت محصول</small>
-        <strong>{{ number_format($price) }} <span>تومان</span></strong>
+        @if($price <= 0)
+          <strong>قیمت پس از تکمیل اطلاعات</strong>
+        @else
+          @if($discountActive)
+            <del class="product-original-price" data-product-original-price>{{ number_format($price) }}</del>
+          @else
+            <del class="product-original-price" data-product-original-price hidden></del>
+          @endif
+          <strong><span data-product-current-price>{{ number_format($discountActive ? $product->priceAfterDiscount((float)$price) : (float)$price) }}</span> <span>تومان</span></strong>
+        @endif
       </div>
       @if(count((array)$product->colors))
         <div class="product-color-list">
@@ -65,12 +75,13 @@
           @if($variants->count() > 1)
             <div class="field">
               <label for="variant_id">انتخاب سایز / مدل</label>
-              <select id="variant_id" name="variant_id" required>
+              <select id="variant_id" name="variant_id" data-product-variant-select required>
                 @foreach($variants as $variant)
-                  <option value="{{ $variant->id }}" @selected($loop->first)>
+                  @php($variantPrice=(float)($variant->price_override ?: $price))
+                  <option value="{{ $variant->id }}" data-original-price="{{ $variantPrice }}" data-sale-price="{{ $discountActive ? $product->priceAfterDiscount($variantPrice) : $variantPrice }}" data-has-discount="{{ $discountActive ? 'true' : 'false' }}" @selected($loop->first)>
                     {{ $variant->size ? 'سایز '.$variant->size : 'مدل '.$loop->iteration }}
                     {{ $variant->weight ? ' · '.$variant->weight.' گرم' : '' }}
-                    {{ $variant->price_override ? ' · '.number_format($variant->price_override).' تومان' : '' }}
+                    {{ $variant->price_override ? ' · '.number_format($discountActive ? $product->priceAfterDiscount((float)$variant->price_override) : (float)$variant->price_override).' تومان' : '' }}
                   </option>
                 @endforeach
               </select>
@@ -106,8 +117,8 @@
       <span class="product-kicker">جزئیات محصول</span>
       <h2>مشخصات فنی</h2>
       <dl class="product-spec-list">
-        <div><dt>عیار</dt><dd>{{ $product->karat ?: '—' }}{{ $product->karat ? ' عیار' : '' }}</dd></div>
-        <div><dt>وزن</dt><dd>{{ $product->weight ?: '—' }}{{ $product->weight ? ' گرم' : '' }}</dd></div>
+        <div><dt>عیار</dt><dd>{{ (float)$product->karat > 0 ? $product->karat.' عیار' : '—' }}</dd></div>
+        <div><dt>وزن</dt><dd>{{ (float)$product->weight > 0 ? $product->weight.' گرم' : '—' }}</dd></div>
         <div><dt>جنس</dt><dd>{{ $product->material ?: '—' }}</dd></div>
         <div><dt>سنگ / نگین</dt><dd>{{ $product->gemstone ?: '—' }}</dd></div>
         <div><dt>ابعاد</dt><dd>{{ $product->dimensions ?: '—' }}</dd></div>
@@ -149,5 +160,6 @@
       @endforelse
     </div>
   </section>
+  <x-product-carousel :products="$relatedProducts" title="محصولات مرتبط" kicker="شاید این‌ها را هم بپسندید" id="related-products" />
 </div>
 @endsection

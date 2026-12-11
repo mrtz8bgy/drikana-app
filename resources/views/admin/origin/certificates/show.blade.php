@@ -69,6 +69,40 @@
     @endif
   </section>
 
+  <section class="certificate-panel certificate-incident-panel">
+    <div class="certificate-section-heading">
+      <div><span class="admin-eyebrow">هشدارهای رهگیری</span><h2>گزارش‌های مفقودی و سرقت این کالا</h2></div>
+      <span class="certificate-count">{{ $incidentReports->count() }} گزارش</span>
+    </div>
+    <div class="table-responsive certificate-table-wrap">
+      <table class="certificate-history-table">
+        <thead><tr><th>شماره گزارش</th><th>نوع</th><th>وضعیت</th><th>تاریخ حادثه</th><th>گزارش‌دهنده</th><th>عملیات</th></tr></thead>
+        <tbody>
+          @forelse($incidentReports as $report)
+            <tr>
+              <td>{{ $report->report_number }}</td>
+              <td>{{ $report->incidentTypeLabel() }}</td>
+              <td><span class="status-chip {{ $report->status==='found' ? 'success' : 'neutral' }}">{{ $report->statusLabel() }}</span></td>
+              <td>{{ $report->incident_date?->format('Y/m/d') ?? '—' }}</td>
+              <td>{{ $report->reporter?->name ?? 'کاربر حذف‌شده' }}</td>
+              <td class="table-actions">
+                <a class="action-btn" href="{{ route('lost-stolen.reports.show',$report) }}">جزئیات</a>
+                @if($report->canBeMarkedFound())
+                  <form method="POST" action="{{ route('lost-stolen.reports.found',$report) }}">@csrf<button class="action-btn" type="submit">ثبت پیدا شدن</button></form>
+                @endif
+              </td>
+            </tr>
+          @empty
+            <tr><td colspan="6" class="certificate-table-empty">برای این شناسنامه گزارشی از مفقودی یا سرقت ثبت نشده است.</td></tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+    @if($incidentReports->contains(fn($report)=>in_array($report->status,\App\Models\IncidentReport::PUBLIC_WARNING_STATUSES,true)))
+      <div class="certificate-lookup-warning incident-found-action" role="alert">برای این کالا گزارش فعال مفقودی یا سرقت ثبت شده و هنگام استعلام عمومی هشدار نمایش داده می‌شود.</div>
+    @endif
+  </section>
+
   <section class="certificate-panel">
     <div class="certificate-section-heading">
       <div><span class="admin-eyebrow">سوابق شناسنامه</span><h2>تاریخچه مالکیت</h2></div>

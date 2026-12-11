@@ -150,25 +150,34 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
       </button>
       <a class="mobile-brand" href="{{ route('home') }}" aria-label="DRIKANA">
-        <span>◆</span><strong>DRIKANA</strong>
+        <svg class="mobile-brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 10-9 10L3 12 12 2Z"></path></svg><strong>DRIKANA</strong>
       </a>
       <form class="global-search" action="{{ route('shop.index') }}" method="GET">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="جستجوی طلا و جواهر...">
-        <button type="submit" aria-label="جستجو">⌕</button>
+        <button type="submit" aria-label="جستجو"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
       </form>
       <div class="top-icons">
-        <button class="theme-btn" data-theme-toggle>🌙 / ☀️</button>
-        <a class="icon-btn header-cart" href="{{ route('cart.index') }}" aria-label="سبد خرید">🛍️<span class="badge-n">۲</span></a>
+        <button class="theme-btn theme-toggle icon-btn" type="button" data-theme-toggle aria-label="تغییر پوسته" title="تغییر پوسته">
+          <svg class="header-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"></path></svg>
+          <svg class="header-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        </button>
+        <a class="icon-btn header-cart" href="{{ route('cart.index') }}" aria-label="سبد خرید" title="سبد خرید">
+          <svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+          <span class="badge-n">۲</span>
+        </a>
         @auth
-          <a href="{{ route('customer.notifications.index') }}" class="icon-btn" style="position:relative">🔔<span class="badge-n" id="notif-count">۰</span></a>
-          <a class="header-account" href="{{ route('customer.profile') }}">پروفایل</a>
-        @else<a class="header-account" href="{{ route('login') }}">ورود / ثبت‌نام</a>@endauth
+          <a href="{{ route('customer.notifications.index') }}" class="icon-btn notification-btn" aria-label="اعلان‌ها" title="اعلان‌ها">
+            <svg class="header-icon" aria-hidden="true"><use href="#icon-bell"></use></svg>
+            <span class="badge-n" id="notif-count">۰</span>
+          </a>
+          <a class="header-account" href="{{ route('customer.profile') }}"><svg class="header-icon" aria-hidden="true"><use href="#icon-user"></use></svg><span>پروفایل</span></a>
+        @else<a class="header-account" href="{{ route('login') }}"><svg class="header-icon" aria-hidden="true"><use href="#icon-user"></use></svg><span>ورود / ثبت‌نام</span></a>@endauth
       </div>
     </div>
     <div class="top-category-row">
       <div class="category-mega-menu" data-category-menu>
         <button class="category-mega-trigger" type="button" data-category-menu-toggle aria-expanded="false" aria-controls="category-mega-panel">
-          <span aria-hidden="true">☷</span> دسته‌بندی محصولات
+          <svg class="header-icon" aria-hidden="true"><use href="#icon-layers"></use></svg><span>دسته‌بندی محصولات</span>
         </button>
         <div class="mega-menu-panel" id="category-mega-panel">
           <a class="mega-menu-all" href="{{ route('shop.index') }}">مشاهدهٔ همهٔ محصولات <span aria-hidden="true">←</span></a>

@@ -6,6 +6,7 @@
   <div class="admin-form-section"><div class="admin-form-grid">
     <div class="field"><label>نام دسته *</label><input name="name" value="{{ old('name') }}" required></div>
     <div class="field"><label>اسلاگ (اختیاری)</label><input name="slug" value="{{ old('slug') }}" placeholder="ring"></div>
+    <div class="field field-wide"><label>توضیحات دسته</label><textarea name="description" rows="4" maxlength="3000">{{ old('description') }}</textarea></div>
     <div class="field"><label>دسته مادر</label><select name="parent_id"><option value="">دستهٔ اصلی</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('parent_id')==$category->id)>{{ $category->name }}</option>@endforeach</select></div>
     <div class="field"><label>ترتیب نمایش</label><input name="sort_order" type="number" min="0" value="{{ old('sort_order',0) }}"></div>
     <div class="field field-wide"><label>تصویر دسته</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp"><small>فرمت JPG، PNG یا WebP؛ حداکثر ۴ مگابایت.</small></div>

@@ -31,6 +31,7 @@ class CategoryController extends Controller
         $data=$request->validate([
             'name'=>'required|string|max:255',
             'slug'=>'nullable|string|max:255|unique:categories,slug',
+            'description'=>'nullable|string|max:3000',
             'parent_id'=>['nullable',Rule::exists('categories','id')->whereNull('parent_id')],
             'sort_order'=>'nullable|integer|min:0',
             'image'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
@@ -56,6 +57,7 @@ class CategoryController extends Controller
         $data=$request->validate([
             'name'=>'required|string|max:255',
             'slug'=>'required|string|max:255|unique:categories,slug,'.$category->id,
+            'description'=>'nullable|string|max:3000',
             'parent_id'=>['nullable',Rule::exists('categories','id')->whereNull('parent_id')],
             'sort_order'=>'nullable|integer|min:0',
             'image'=>'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',

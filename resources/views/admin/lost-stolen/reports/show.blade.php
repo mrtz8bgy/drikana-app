@@ -5,14 +5,14 @@
 <div class="grid grid-4">
   <div class="card"><div class="art">🆔</div><strong>شماره گزارش</strong><div class="price" style="font-size:14px">{{ $incidentReport->report_number }}</div></div>
   <div class="card"><div class="art">💎</div><strong>شناسه کالا</strong><div class="price">{{ $incidentReport->originCertificate->origin_id }}</div></div>
-  <div class="card"><div class="art">📊</div><strong>نوع حادثه</strong><div>{{ $incidentReport->incident_type=='stolen'?'سرقت':'مفقودی' }}</div></div>
-  <div class="card"><div class="art">📋</div><strong>وضعیت</strong><div>{{ $incidentReport->status }}</div></div>
-  <div class="card"><div class="art">👤</div><strong>گزارش‌دهنده</strong><div>{{ $incidentReport->reporter->name }}</div></div>
+  <div class="card"><div class="art">📊</div><strong>نوع حادثه</strong><div>{{ $incidentReport->incidentTypeLabel() }}</div></div>
+  <div class="card"><div class="art">📋</div><strong>وضعیت</strong><div>{{ $incidentReport->statusLabel() }}</div></div>
+  <div class="card"><div class="art">👤</div><strong>گزارش‌دهنده</strong><div>{{ $incidentReport->reporter?->name ?? 'کاربر حذف‌شده' }}</div></div>
   <div class="card"><div class="art">📅</div><strong>تاریخ حادثه</strong><div>{{ $incidentReport->incident_date?->format('Y/m/d') }}</div></div>
-  <div class="card"><div class="art">📍</div><strong>محل</strong><div>{{ $incidentReport->city }}, {{ $incidentReport->province }}</div></div>
-  <div class="card"><div class="art">💰</div><strong>ارزش تقریبی</strong><div class="price">{{ number_format($incidentReport->approximate_value ?? 0) }} تومان</div></div>
+  <div class="card"><div class="art">📍</div><strong>محل</strong><div>{{ $incidentReport->city ?: 'شهر ثبت نشده' }}، {{ $incidentReport->province ?: 'استان ثبت نشده' }}</div></div>
+  <div class="card"><div class="art">💰</div><strong>ارزش تقریبی</strong><div class="price">{{ $incidentReport->approximate_value !== null ? number_format($incidentReport->approximate_value).' تومان' : 'ثبت نشده' }}</div></div>
 </div>
-<h2>شرح حادثه</h2><p>{{ $incidentReport->incident_description }}</p>
+<h2>شرح حادثه</h2><p>{{ $incidentReport->incident_description ?: 'شرحی برای این حادثه ثبت نشده است.' }}</p>
 @if($incidentReport->circumstances)
 <h2>شرایط وقوع</h2><p>{{ $incidentReport->circumstances }}</p>
 @endif
@@ -22,10 +22,10 @@
 <h2>پیوست‌ها</h2>
 <table>
 <tr><th>نام فایل</th><th>نوع</th><th>حجم</th><th>بارگذاری‌کننده</th><th>وضعیت تایید</th><th>عملیات</th></tr>
-@foreach($incidentReport->attachments as $a)
+@forelse($incidentReport->attachments as $a)
 <tr>
 <td>{{ $a->original_filename }}</td><td>{{ $a->attachment_type }}</td><td>{{ number_format($a->file_size/1024,2) }} کیلوبایت</td>
-<td>{{ $a->uploader->name }}</td>
+<td>{{ $a->uploader?->name ?? 'کاربر حذف‌شده' }}</td>
 <td>{{ $a->verification_status }}</td>
 <td>
 @if(auth()->user()->hasPermission('lost-stolen.attachments.view') || $a->uploaded_by===auth()->id())
@@ -36,7 +36,9 @@
 @endif
 </td>
 </tr>
-@endforeach
+@empty
+<tr><td colspan="6" class="table-empty-state">برای این گزارش هنوز پیوستی بارگذاری نشده است.</td></tr>
+@endforelse
 </table>
 @if(auth()->user()->hasPermission('lost-stolen.attachments.upload'))
 <form method="POST" action="{{ route('lost-stolen.reports.attachments.upload',$incidentReport) }}" enctype="multipart/form-data">@csrf
@@ -57,17 +59,31 @@
 <h2>تاریخچه تغییر وضعیت</h2>
 <table>
 <tr><th>از وضعیت</th><th>به وضعیت</th><th>تغییر دهنده</th><th>دلیل</th><th>تاریخ</th></tr>
-@foreach($incidentReport->statusHistories as $h)
+@forelse($incidentReport->statusHistories as $h)
 <tr>
-<td>{{ $h->from_status ?? '—' }}</td><td>{{ $h->to_status }}</td><td>{{ $h->changer->name }}</td><td>{{ $h->reason ?? '—' }}</td><td>{{ $h->created_at?->format('Y/m/d H:i') }}</td>
+<td>{{ $h->from_status ? $incidentReport->statusLabelFor($h->from_status) : '—' }}</td>
+<td>{{ $incidentReport->statusLabelFor($h->to_status) }}</td>
+<td>{{ $h->changer?->name ?? 'کاربر حذف‌شده' }}</td><td>{{ $h->reason ?? '—' }}</td><td>{{ $h->created_at?->format('Y/m/d H:i') }}</td>
 </tr>
-@endforeach
+@empty
+<tr><td colspan="5" class="table-empty-state">هنوز تغییری در وضعیت این گزارش ثبت نشده است.</td></tr>
+@endforelse
 </table>
+@if($incidentReport->canBeMarkedFound())
+  <section class="certificate-lookup-warning incident-found-action">
+    <strong>در صورت پیدا شدن کالا، وضعیت را به‌روز کنید.</strong>
+    <p>با این کار هشدار عمومی استعلام شناسنامه برداشته می‌شود و گزارش در سوابق باقی می‌ماند.</p>
+    <form method="POST" action="{{ route('lost-stolen.reports.found',$incidentReport) }}">@csrf
+      <label for="found-reason">یادداشت مدیریت (اختیاری)</label>
+      <textarea id="found-reason" name="reason" rows="2" maxlength="1000"></textarea>
+      <button class="btn btn-gold" type="submit">تغییر وضعیت به «پیدا شده»</button>
+    </form>
+  </section>
+@endif
 @if(auth()->user()->hasPermission('lost-stolen.review') || auth()->user()->hasPermission('lost-stolen.approve') || auth()->user()->hasPermission('lost-stolen.reject'))
 <h2>بررسی و تأیید گزارش</h2>
 <form method="POST" action="{{ route('lost-stolen.reports.review',$incidentReport) }}">@csrf
 <label>نتیجه بررسی</label><select name="result" required>
-  <option value="pending">در انتظار</option>
   <option value="approved">تأیید داخلی</option>
   <option value="rejected">رد گزارش</option>
   <option value="needs_documents">نیازمند تکمیل مدارک</option>

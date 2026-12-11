@@ -173,6 +173,98 @@ class LostStolenTest extends TestCase {
         ])->assertSessionHas('success');
         $this->assertDatabaseHas('incident_reports', ['id' => $report->id, 'status' => 'internal_approved']);
     }
+    public function test_customer_can_mark_their_report_found_and_remove_it_from_active_lookup(): void {
+        $customer = User::where('email', 'customer@drikana.test')->first();
+        $other = User::create(['name'=>'کاربر دیگر','email'=>'other-found@test.com','password'=>Hash::make('password'),'user_type'=>'customer']);
+        $cert = OriginCertificate::create(['origin_id'=>'DRK-THR-025-018-001500','serial'=>'DRK-THR-025-018-001500','status'=>'active']);
+        $report = IncidentReport::create([
+            'report_number'=>'LST-2026-001500','origin_certificate_id'=>$cert->id,
+            'reporter_id'=>$customer->id,'incident_type'=>'stolen','status'=>'internal_approved',
+            'incident_date'=>now()->toDateString(),
+        ]);
+
+        $this->actingAs($other)->post(route('customer.lost-stolen.reports.found',$report))->assertForbidden();
+        $this->actingAs($customer)->post(route('customer.lost-stolen.reports.found',$report))
+            ->assertRedirect(route('customer.lost-stolen.reports.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('incident_reports',['id'=>$report->id,'status'=>'found']);
+        $this->assertDatabaseHas('incident_report_status_histories',[
+            'incident_report_id'=>$report->id,'from_status'=>'internal_approved','to_status'=>'found',
+        ]);
+        $this->assertDatabaseHas('incident_report_notifications',[
+            'incident_report_id'=>$report->id,'user_id'=>$customer->id,'type'=>'found',
+        ]);
+        $this->actingAs($customer)->get(route('customer.lost-stolen.reports.index'))
+            ->assertOk()->assertDontSee($report->report_number);
+        $this->get(route('customer.lost-stolen.reports.index',['filter'=>'found']))
+            ->assertOk()->assertSee($report->report_number)->assertSee('پیدا شده');
+        $this->get(route('customer.certificate.show',$cert))
+            ->assertOk()->assertSee('گزارش تأییدشدهٔ فعالی برای مفقودی یا سرقت این کالا وجود ندارد')
+            ->assertDontSee('هشدار: برای این کالا گزارش بررسی‌شده');
+        $this->post('/certificate/lookup',['serial'=>$cert->serial])
+            ->assertOk()->assertSee('گزارش تأییدشدهٔ فعالی')
+            ->assertDontSee('هشدار: برای این کالا');
+    }
+
+    public function test_admin_can_mark_a_report_found(): void {
+        $admin = User::where('email','admin@drikana.test')->first();
+        $customer = User::where('email','customer@drikana.test')->first();
+        $cert = OriginCertificate::create(['origin_id'=>'DRK-THR-025-018-001600','serial'=>'DRK-THR-025-018-001600','status'=>'active']);
+        $report = IncidentReport::create([
+            'report_number'=>'LST-2026-001600','origin_certificate_id'=>$cert->id,
+            'reporter_id'=>$customer->id,'incident_type'=>'lost','status'=>'in_progress',
+            'incident_date'=>now()->toDateString(),
+        ]);
+
+        $this->actingAs($admin)->post(route('lost-stolen.reports.found',$report),['reason'=>'تأیید پیدا شدن'])
+            ->assertRedirect()->assertSessionHas('success');
+
+        $this->assertDatabaseHas('incident_reports',['id'=>$report->id,'status'=>'found']);
+        $this->assertDatabaseHas('incident_report_status_histories',[
+            'incident_report_id'=>$report->id,'to_status'=>'found','reason'=>'تأیید پیدا شدن',
+        ]);
+        $this->assertDatabaseHas('incident_report_notifications',[
+            'incident_report_id'=>$report->id,'user_id'=>$customer->id,'type'=>'found',
+        ]);
+        $this->actingAs($admin)->get(route('lost-stolen.reports.index'))
+            ->assertOk()->assertDontSee($report->report_number);
+        $this->get(route('lost-stolen.reports.index',['filter'=>'found']))
+            ->assertOk()->assertSee($report->report_number)->assertSee('پیدا شده');
+        $this->actingAs($admin)->get(route('origin.certificates.show',$cert))
+            ->assertOk()->assertSee('پیدا شده')
+            ->assertDontSee('برای این کالا گزارش تأییدشدهٔ فعالی وجود دارد');
+    }
+
+    public function test_customer_and_admin_certificate_panels_show_active_report_warnings(): void {
+        $customer = User::where('email','customer@drikana.test')->first();
+        $admin = User::where('email','admin@drikana.test')->first();
+        $cert = OriginCertificate::create(['origin_id'=>'DRK-THR-025-018-001700','serial'=>'DRK-THR-025-018-001700','status'=>'active']);
+        $report = IncidentReport::create([
+            'report_number'=>'LST-2026-001700','origin_certificate_id'=>$cert->id,
+            'reporter_id'=>$customer->id,'incident_type'=>'lost','status'=>'internal_approved',
+            'incident_date'=>now()->toDateString(),
+        ]);
+        IncidentReport::create([
+            'report_number'=>'LST-2026-001701','origin_certificate_id'=>$cert->id,
+            'reporter_id'=>$customer->id,'incident_type'=>'stolen','status'=>'pending_review',
+            'incident_date'=>now()->toDateString(),
+        ]);
+
+        $this->actingAs($customer)->get(route('customer.certificate.show',$cert))
+            ->assertOk()->assertSee('گزارش‌های مفقودی و سرقت')
+            ->assertSee('هشدار: برای این کالا گزارش مفقودی ثبت شده است')
+            ->assertSee('هشدار: برای این کالا گزارش سرقت ثبت شده است')
+            ->assertSee('در انتظار بررسی');
+        $this->actingAs($admin)->get(route('origin.certificates.show',$cert))
+            ->assertOk()->assertSee($report->report_number)
+            ->assertSee('هشدارهای رهگیری')
+            ->assertSee('ثبت پیدا شدن');
+        $this->post('/certificate/lookup',['serial'=>$cert->serial])
+            ->assertOk()->assertSee('برای این کالا گزارش مفقودی یا سرقت ثبت شده است')
+            ->assertSee('مفقودی');
+    }
+
     public function test_report_number_format(): void {
         $this->assertStringStartsWith('LST-2026-', IncidentReport::generateReportNumber());
     }

@@ -21,6 +21,9 @@ class ProductController extends Controller {
             'description'=>'nullable|string',
             'short_description'=>'nullable|string|max:500',
             'base_price'=>'nullable|numeric|min:0',
+            'discount_percent'=>'nullable|numeric|gt:0|lt:100',
+            'discount_starts_at'=>'nullable|date',
+            'discount_ends_at'=>'nullable|date|after:discount_starts_at',
             'stock_quantity'=>'nullable|integer|min:0',
             'material'=>'nullable|string|max:255',
             'gemstone'=>'nullable|string|max:255',
@@ -40,6 +43,11 @@ class ProductController extends Controller {
             'is_special'=>'nullable|boolean',
             'is_featured'=>'nullable|boolean',
         ]);
+        if (empty($d['discount_percent'])) {
+            $d['discount_percent']=null;
+            $d['discount_starts_at']=null;
+            $d['discount_ends_at']=null;
+        }
         $d['is_special']=$request->boolean('is_special');
         $d['is_featured']=$request->boolean('is_featured');
         $d['colors']=$request->input('colors',[]);
@@ -86,6 +94,9 @@ class ProductController extends Controller {
             'description'=>'nullable|string',
             'short_description'=>'nullable|string|max:500',
             'base_price'=>'nullable|numeric|min:0',
+            'discount_percent'=>'nullable|numeric|gt:0|lt:100',
+            'discount_starts_at'=>'nullable|date',
+            'discount_ends_at'=>'nullable|date|after:discount_starts_at',
             'stock_quantity'=>'nullable|integer|min:0',
             'material'=>'nullable|string|max:255',
             'gemstone'=>'nullable|string|max:255',
@@ -105,6 +116,11 @@ class ProductController extends Controller {
             'is_special'=>'nullable|boolean',
             'is_featured'=>'nullable|boolean',
         ]);
+        if (empty($d['discount_percent'])) {
+            $d['discount_percent']=null;
+            $d['discount_starts_at']=null;
+            $d['discount_ends_at']=null;
+        }
         $d['is_special']=$request->boolean('is_special');
         $d['is_featured']=$request->boolean('is_featured');
         $d['colors']=$request->input('colors',[]);

@@ -84,4 +84,48 @@
     });
     startAutoplay();
   });
+
+  document.querySelectorAll('[data-product-carousel-track]').forEach(function(track){
+    var section = track.closest('.product-carousel-section');
+    var previous = section && section.querySelector('[data-product-carousel-prev]');
+    var next = section && section.querySelector('[data-product-carousel-next]');
+    var rtl = window.getComputedStyle(track).direction === 'rtl';
+    var behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+    function scrollDistance(){
+      var card = track.querySelector('.carousel-product-card');
+      if (!card) return track.clientWidth * 0.8;
+      var gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
+      return card.getBoundingClientRect().width + gap;
+    }
+
+    if (previous) {
+      previous.addEventListener('click', function(){
+        track.scrollBy({left: rtl ? scrollDistance() : -scrollDistance(), behavior: behavior});
+      });
+    }
+    if (next) {
+      next.addEventListener('click', function(){
+        track.scrollBy({left: rtl ? -scrollDistance() : scrollDistance(), behavior: behavior});
+      });
+    }
+  });
+
+  document.querySelectorAll('[data-product-variant-select]').forEach(function(select){
+    var price = document.querySelector('[data-product-current-price]');
+    var originalPrice = document.querySelector('[data-product-original-price]');
+    if (!price || !originalPrice) return;
+
+    function updatePrice(){
+      var option = select.options[select.selectedIndex];
+      var salePrice = Number(option.getAttribute('data-sale-price'));
+      var basePrice = Number(option.getAttribute('data-original-price'));
+      price.textContent = salePrice.toLocaleString('en-US', {maximumFractionDigits: 0});
+      originalPrice.textContent = basePrice.toLocaleString('en-US', {maximumFractionDigits: 0});
+      originalPrice.hidden = option.getAttribute('data-has-discount') !== 'true';
+    }
+
+    select.addEventListener('change', updatePrice);
+    updatePrice();
+  });
 })();

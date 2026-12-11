@@ -44,7 +44,7 @@ class CertificateLookupTest extends TestCase
     {
         $this->post('/certificate/lookup',['serial'=>'NOT-A-REAL-SERIAL'])
             ->assertOk()
-            ->assertSee('شناسنامه‌ای با این شمارهٔ سریال پیدا نشد');
+            ->assertSee('شناسنامه‌ای با این شماره یا شناسه پیدا نشد');
     }
 
     public function test_lookup_warns_about_reviewed_lost_or_stolen_reports_without_exposing_reporter(): void
@@ -70,20 +70,20 @@ class CertificateLookupTest extends TestCase
 
         $this->post('/certificate/lookup',['serial'=>$certificate->serial])
             ->assertOk()
-            ->assertSee('گزارش بررسی‌شدهٔ مفقودی یا سرقت ثبت شده است')
+            ->assertSee('برای این کالا گزارش مفقودی یا سرقت ثبت شده است')
             ->assertDontSee('نام گزارش‌دهنده محرمانه')
             ->assertDontSee($reporter->email);
     }
 
-    public function test_lookup_does_not_flag_unreviewed_lost_or_stolen_reports(): void
+    public function test_lookup_accepts_origin_id_and_warns_for_pending_reports_without_exposing_reporter(): void
     {
         $certificate=OriginCertificate::create([
-            'origin_id'=>'DRK-THR-025-018-000323',
-            'serial'=>'DRK-THR-025-018-000323',
+            'origin_id'=>'DRK-THR-000-018-DEMO03',
+            'serial'=>'DEMO-SERIAL-1405-0003',
             'status'=>'active',
         ]);
         $reporter=User::create([
-            'name'=>'گزارش‌دهنده',
+            'name'=>'گزارش‌دهنده محرمانه',
             'email'=>'pending-reporter@example.test',
             'password'=>Hash::make('password'),
             'user_type'=>'customer',
@@ -96,9 +96,13 @@ class CertificateLookupTest extends TestCase
             'status'=>'pending_review',
         ]);
 
-        $this->post('/certificate/lookup',['serial'=>$certificate->serial])
+        $this->post('/certificate/lookup',['serial'=>$certificate->origin_id])
             ->assertOk()
-            ->assertDontSee('گزارش بررسی‌شدهٔ مفقودی یا سرقت ثبت شده است');
+            ->assertSee($certificate->origin_id)
+            ->assertSee('برای این کالا گزارش مفقودی یا سرقت ثبت شده است')
+            ->assertSee('در انتظار بررسی')
+            ->assertDontSee('گزارش‌دهنده محرمانه')
+            ->assertDontSee($reporter->email);
     }
 
     public function test_tracking_hub_is_public_and_lists_customer_actions(): void

@@ -8,7 +8,7 @@
 <thead>
 <tr><th>شماره شناسانه</th><th>سریال</th><th>محصول</th><th>عیار</th><th>وزن</th><th>وضعیت</th><th>مالک فعلی</th><th>عملیات</th></tr>
 </thead><tbody>
-@foreach($certs as $c)
+@forelse($certs as $c)
 <tr>
 <td><strong>{{ $c->origin_id }}</strong></td>
 <td>{{ $c->serial }}</td>
@@ -19,7 +19,9 @@
 <td>{{ $c->currentOwner()?->owned_by_name ?? '—' }}</td>
 <td><div class="table-actions"><a class="action-btn" href="{{ route('origin.certificates.show',$c) }}">مشاهده</a><a class="action-btn" href="{{ route('origin.certificates.pdf',$c) }}">PDF</a></div></td>
 </tr>
-@endforeach
+@empty
+<tr><td colspan="8" class="table-empty-state">شناسنامه‌ای ثبت نشده است. برای شروع از «صدور شناسانه جدید» استفاده کنید.</td></tr>
+@endforelse
 </tbody></table></div></div>{{ $certs->links() }}
 </div>
 @endsection

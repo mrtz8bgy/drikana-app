@@ -2,15 +2,21 @@
 @section('title','ثبت گزارش مفقودی یا سرقت — DRIKANA')
 @section('content')
 <h1>ثبت گزارش حادثه</h1>
+@if($certs->isEmpty())
+  <div class="certificate-lookup-not-found" role="status">شناسنامه‌ای برای انتخاب وجود ندارد. ابتدا از بخش «شناسنامه‌ها» یک شناسانه صادر کنید.</div>
+  <a class="btn btn-line" href="{{ route('origin.certificates.create') }}">صدور شناسنامه</a>
+@endif
 <form method="POST" action="{{ route('lost-stolen.reports.store') }}">@csrf
 <label>انتخاب کالا (بر اساس شناسانه)</label>
-<select name="origin_certificate_id" required onchange="loadCertificateInfo(this)">
+<select name="origin_certificate_id" required onchange="loadCertificateInfo(this)" @disabled($certs->isEmpty())>
   <option value="">انتخاب کالا از فهرست شناسانه‌ها</option>
-  @foreach($certs as $c)
-  <option value="{{ $c->id }}" data-origin="{{ $c->origin_id }}" data-title="{{ $c->product?->title ?? '—' }}" data-karat="{{ $c->karat ?? '—' }}" data-weight="{{ $c->weight ?? 0 }}">
-    {{ $c->origin_id }} — {{ $c->product?->title ?? 'بدون نام' }}
-  </option>
-  @endforeach
+  @forelse($certs as $c)
+    <option value="{{ $c->id }}" data-origin="{{ $c->origin_id }}" data-title="{{ $c->product?->title ?? '—' }}" data-karat="{{ $c->karat ?? '—' }}" data-weight="{{ $c->weight ?? 0 }}">
+      {{ $c->origin_id }} — {{ $c->product?->title ?? 'بدون نام' }}
+    </option>
+  @empty
+    <option value="" disabled>شناسنامه‌ای برای انتخاب وجود ندارد</option>
+  @endforelse
 </select>
 <div id="certificate-info" style="margin:15px 0;padding:15px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;display:none">
   <h3>اطلاعات شناسانه</h3>
@@ -43,7 +49,7 @@
 <label>شماره گزارش پلیس</label><input name="police_report_number">
 <label>یادداشت تکمیلی</label><textarea name="additional_notes" rows="2"></textarea>
 <label><input type="checkbox" name="is_draft" value="1" {{ old('is_draft','1')?'checked':'' }} style="width:auto"> ذخیره به‌صورت پیش‌نویس</label>
-<button class="btn btn-gold" style="margin-top:12px">ثبت گزارش</button>
+<button class="btn btn-gold" style="margin-top:12px" @disabled($certs->isEmpty())>ثبت گزارش</button>
 </form>
 <script>
 function loadCertificateInfo(select) {

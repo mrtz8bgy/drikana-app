@@ -61,13 +61,19 @@ class PublicPageController extends Controller
         $data=$request->validate([
             'serial'=>'required|string|max:255',
         ]);
-        $serial=strtoupper(trim($data['serial']));
+        $identifier=strtoupper(trim($data['serial']));
         $certificate=OriginCertificate::with(['product','category'])
-            ->where('serial',$serial)
-            ->first();
-        $hasVerifiedLostStolenReport=$certificate && IncidentReport::where('origin_certificate_id',$certificate->id)
-            ->whereIn('status',['internal_approved','reported_to_authorities','in_progress'])
-            ->exists();
+            ->where('serial',$identifier)
+            ->first()
+            ?? OriginCertificate::with(['product','category'])
+                ->where('origin_id',$identifier)
+                ->first();
+        $activeLostStolenReports=$certificate
+            ? IncidentReport::where('origin_certificate_id',$certificate->id)
+                ->whereIn('status',IncidentReport::PUBLIC_WARNING_STATUSES)
+                ->latest('incident_date')
+                ->get(['id','incident_type','incident_date','status'])
+            : collect();
 
         $statusLabels=[
             'active'=>'فعال',
@@ -80,7 +86,7 @@ class PublicPageController extends Controller
             'certificate'=>$certificate,
             'searched'=>true,
             'statusLabel'=>$certificate ? ($statusLabels[$certificate->status] ?? 'ثبت‌شده') : null,
-            'hasVerifiedLostStolenReport'=>(bool)$hasVerifiedLostStolenReport,
+            'activeLostStolenReports'=>$activeLostStolenReports,
         ]);
     }
 

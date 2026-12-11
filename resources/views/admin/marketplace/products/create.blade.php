@@ -20,6 +20,10 @@
         <div class="field"><label>عیار *</label><input name="karat" type="number" step="0.01" value="{{ old('karat',18) }}" required></div>
         <div class="field"><label>وزن (گرم) *</label><input name="weight" type="number" step="0.001" value="{{ old('weight',0) }}" required></div>
         <div class="field"><label>قیمت فروش (تومان) *</label><input name="base_price" type="number" step="1" value="{{ old('base_price') }}" required></div>
+        <div class="field"><label>تخفیف محصول (%)</label><input name="discount_percent" type="number" min="0.01" max="99.99" step="0.01" value="{{ old('discount_percent') }}" placeholder="مثلاً ۱۵"></div>
+        <div class="field"><label>شروع تخفیف</label><input name="discount_starts_at" type="datetime-local" value="{{ old('discount_starts_at') }}"></div>
+        <div class="field"><label>پایان تخفیف</label><input name="discount_ends_at" type="datetime-local" value="{{ old('discount_ends_at') }}"></div>
+        <div class="field field-wide"><small class="form-help">درصد را برای فعال‌کردن تخفیف وارد کنید؛ زمان شروع و پایان اختیاری هستند. خالی‌گذاشتن درصد، تخفیف را غیرفعال می‌کند.</small></div>
         <div class="field"><label>موجودی کلی</label><input name="stock_quantity" type="number" min="0" value="{{ old('stock_quantity',0) }}"></div>
         <div class="field"><label>اجرت ساخت (%)</label><input name="labor_fee_percent" type="number" step="0.01" value="{{ old('labor_fee_percent',7) }}"></div>
         <div class="field"><label>حاشیه سود (%)</label><input name="profit_percent" type="number" step="0.01" value="{{ old('profit_percent',7) }}"></div>

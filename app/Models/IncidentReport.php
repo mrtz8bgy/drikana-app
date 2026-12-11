@@ -8,6 +8,9 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 class IncidentReport extends Model {
+    public const PUBLIC_WARNING_STATUSES = ['initial_registered','pending_review','needs_documents','internal_approved','reported_to_authorities','in_progress'];
+    public const FINDABLE_STATUSES = ['initial_registered','pending_review','needs_documents','internal_approved','reported_to_authorities','in_progress'];
+
     protected $fillable = [
         'report_number','origin_certificate_id','reporter_id','incident_type','status',
         'incident_date','incident_time','province','city','area','exact_address','geolocation',
@@ -29,6 +32,30 @@ class IncidentReport extends Model {
     public function notifications(): HasMany { return $this->hasMany(IncidentReportNotification::class); }
     public function reviewedBy(): BelongsTo { return $this->belongsTo(User::class,'reviewed_by'); }
     public function currentLocation(): HasOne { return $this->hasOne(IncidentReportLocation::class)->latestOfMany(); }
+    public function canBeMarkedFound(): bool {
+        return in_array($this->status,self::FINDABLE_STATUSES,true);
+    }
+    public function statusLabelFor(?string $status=null): string {
+        return [
+            'draft'=>'پیش‌نویس',
+            'initial_registered'=>'ثبت اولیه',
+            'pending_review'=>'در انتظار بررسی',
+            'needs_documents'=>'نیازمند تکمیل مدارک',
+            'internal_approved'=>'تأیید داخلی',
+            'rejected'=>'رد شده',
+            'reported_to_authorities'=>'ارجاع به مراجع',
+            'in_progress'=>'در حال پیگیری',
+            'found'=>'پیدا شده',
+            'delivered_to_verified_owner'=>'تحویل به مالک احراز‌شده',
+            'closed'=>'مختومه',
+        ][$status ?? $this->status] ?? 'وضعیت نامشخص';
+    }
+    public function statusLabel(): string {
+        return $this->statusLabelFor();
+    }
+    public function incidentTypeLabel(): string {
+        return $this->incident_type === 'stolen' ? 'سرقت' : 'مفقودی';
+    }
     public static function generateReportNumber(): string {
         return 'LST-'.now()->format('Y').'-'.str_pad(self::count()+1,6,'0',STR_PAD_LEFT);
     }

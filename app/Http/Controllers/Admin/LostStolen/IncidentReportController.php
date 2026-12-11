@@ -8,6 +8,7 @@ use Illuminate\Http\Request; use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log; use Illuminate\Support\Facades\Storage;
 class IncidentReportController extends Controller {
     public function index(Request $request) {
+        $filter=$request->validate(['filter'=>'nullable|in:active,found,all'])['filter'] ?? 'active';
         $query = IncidentReport::with('originCertificate','reporter','attachments');
         if ($request->filled('search')) {
             $s=$request->search;
@@ -20,11 +21,17 @@ class IncidentReportController extends Controller {
                   });
             });
         }
-        if ($request->filled('status')) $query->where('status',$request->status);
+        if ($request->filled('status')) {
+            $query->where('status',$request->status);
+        } elseif ($filter==='active') {
+            $query->whereNotIn('status',['found','closed','rejected']);
+        } elseif ($filter==='found') {
+            $query->where('status','found');
+        }
         if ($request->filled('incident_type')) $query->where('incident_type',$request->incident_type);
-        $reports = $query->latest()->paginate(15);
+        $reports = $query->latest()->paginate(15)->withQueryString();
         foreach ($reports as $r) $r->logAccess(auth()->user(),'view');
-        return view('admin.lost-stolen.reports.index', compact('reports'));
+        return view('admin.lost-stolen.reports.index', compact('reports','filter'));
     }
     public function create() {
         $certs = OriginCertificate::with('product')->get();
@@ -103,6 +110,7 @@ class IncidentReportController extends Controller {
         return redirect()->route('admin.lost-stolen.reports.index')->with('success','گزارش حذف شد.');
     }
     public function review(Request $request, IncidentReport $incidentReport) {
+        abort_if(in_array($incidentReport->status,['found','delivered_to_verified_owner','closed','rejected'],true),409,'پروندهٔ بسته‌شده قابل بررسی مجدد نیست.');
         $request->validate(['result'=>'required|in:approved,rejected,needs_documents','comments'=>'nullable|string']);
         IncidentReportReview::create([
             'incident_report_id'=>$incidentReport->id,
@@ -132,6 +140,24 @@ class IncidentReportController extends Controller {
             ]);
         }
         return back()->with('success','بررسی گزارش انجام شد.');
+    }
+    public function markFound(Request $request, IncidentReport $incidentReport) {
+        $data=$request->validate(['reason'=>'nullable|string|max:1000']);
+        abort_unless($incidentReport->canBeMarkedFound(),409,'وضعیت این گزارش قابل تغییر به «پیدا شده» نیست.');
+
+        $reason=$data['reason'] ?? 'وضعیت کالا توسط مدیریت به‌روزرسانی شد.';
+        $incidentReport->changeStatus('found',auth()->user(),$reason);
+        $incidentReport->logAccess(auth()->user(),'mark_found',$reason);
+        IncidentReportNotification::create([
+            'incident_report_id'=>$incidentReport->id,
+            'user_id'=>$incidentReport->reporter_id,
+            'type'=>'found',
+            'title'=>'وضعیت کالا به‌روزرسانی شد',
+            'message'=>'وضعیت گزارش '.$incidentReport->report_number.' به «پیدا شده» تغییر کرد.',
+            'channel'=>'panel',
+        ]);
+
+        return back()->with('success','گزارش به وضعیت «پیدا شده» تغییر کرد.');
     }
     public function dashboard(Request $request) {
         $stats = [
